@@ -9,6 +9,7 @@ use App\Services\DashboardService;
 use App\Services\ReportService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Validation\Rule;
 use Inertia\Inertia;
 use Spatie\QueryBuilder\QueryBuilder;
 
@@ -59,9 +60,12 @@ class FolderController extends Controller
         $isOfficer = $user && $user->role === UserRole::Officer->value;
 
         if ($isOfficer) {
-            $hasData = $folder->athletes()->where('user_id', $user->id)->exists();
-            if (!$hasData) {
-                abort(403, 'Unauthorized access: You do not have athlete data in this folder.');
+            // Load relation upfront to avoid a separate query for the assignment check.
+            $folder->loadMissing('assignedUsers');
+            $hasAccess = $folder->athletes()->where('user_id', $user->id)->exists()
+                      || $folder->assignedUsers->contains('id', $user->id);
+            if (!$hasAccess) {
+                abort(403, 'Unauthorized access: You do not have access to this folder.');
             }
         }
 
@@ -138,9 +142,11 @@ class FolderController extends Controller
         $isOfficer = $user && $user->role === UserRole::Officer->value;
 
         if ($isOfficer) {
-            $hasData = $folder->athletes()->where('user_id', $user->id)->exists();
-            if (!$hasData) {
-                abort(403, 'Unauthorized access: You do not have athlete data in this folder.');
+            $folder->loadMissing('assignedUsers');
+            $hasAccess = $folder->athletes()->where('user_id', $user->id)->exists()
+                      || $folder->assignedUsers->contains('id', $user->id);
+            if (!$hasAccess) {
+                abort(403, 'Unauthorized access: You do not have access to this folder.');
             }
         }
 
@@ -242,7 +248,7 @@ class FolderController extends Controller
 
         $request->validate([
             'user_ids'   => 'nullable|array',
-            'user_ids.*' => 'integer|exists:users,id',
+            'user_ids.*' => ['integer', Rule::exists('users', 'id')->where('role', UserRole::Officer->value)],
         ]);
 
         $folder->assignedUsers()->sync($request->input('user_ids', []));
