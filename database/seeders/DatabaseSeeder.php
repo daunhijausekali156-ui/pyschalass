@@ -40,6 +40,7 @@ class DatabaseSeeder extends Seeder
                 ['username' => $user['username']],
                 array_merge($user, [
                     'password'   => Hash::make('password'),
+                    'is_active'  => true,
                     'created_at' => now(),
                     'updated_at' => now(),
                 ])
