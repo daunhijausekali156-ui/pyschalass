@@ -81,6 +81,8 @@ Route::middleware(['auth', 'fingerprint'])->group(function () {
         Route::post('folders', [FolderController::class, 'store'])->name('folders.store');
         Route::delete('folders/{folder}', [FolderController::class, 'destroy'])->name('folders.destroy');
         Route::post('api/folders', [FolderController::class, 'apiStore'])->name('api.folders.store');
+        Route::post('folders/{folder}/duplicate', [FolderController::class, 'duplicate'])->name('folders.duplicate');
+        Route::post('folders/{folder}/assign-users', [FolderController::class, 'assignUsers'])->name('folders.assign-users');
     });
 
     Route::middleware('can:manage-reports')->group(function () {

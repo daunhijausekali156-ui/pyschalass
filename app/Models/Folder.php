@@ -22,4 +22,9 @@ class Folder extends Model
     {
         return $this->hasMany(Session::class);
     }
+
+    public function assignedUsers(): BelongsToMany
+    {
+        return $this->belongsToMany(User::class)->withTimestamps();
+    }
 }

@@ -85,4 +85,9 @@ class User extends Authenticatable
     {
         return $this->hasMany(\App\Models\Screening::class);
     }
+
+    public function assignedFolders(): \Illuminate\Database\Eloquent\Relations\BelongsToMany
+    {
+        return $this->belongsToMany(Folder::class)->withTimestamps();
+    }
 }

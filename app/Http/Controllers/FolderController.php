@@ -25,8 +25,11 @@ class FolderController extends Controller
             ->defaultSort('-created_at');
 
         if ($isOfficer) {
-            $query->whereHas('athletes', fn($q) => $q->where('user_id', $user->id))
-                ->withCount(['athletes' => fn($q) => $q->where('user_id', $user->id)]);
+            $query->where(function ($q) use ($user) {
+                $q->whereHas('athletes', fn($sub) => $sub->where('user_id', $user->id))
+                  ->orWhereHas('assignedUsers', fn($sub) => $sub->where('users.id', $user->id));
+            });
+            $query->withCount(['athletes' => fn($q) => $q->where('user_id', $user->id)]);
         } else {
             $query->withCount('athletes');
         }
@@ -35,12 +38,18 @@ class FolderController extends Controller
             $query->where('name', 'like', "%{$search}%");
         }
 
+        $query->with('assignedUsers:id');
+
         $folders = $query->paginate($perPage)->onEachSide(1)->withQueryString();
 
         return Inertia::render('Folders/Index', [
-            'folders' => $folders,
-            'filters' => $request->only(['search']),
+            'folders'      => $folders,
+            'filters'      => $request->only(['search']),
             'institutions' => Institution::select(['id', 'name'])->orderBy('name')->get(),
+            'users'        => \App\Models\User::where('role', UserRole::Officer->value)
+                                 ->select(['id', 'name', 'username'])
+                                 ->orderBy('name')
+                                 ->get(),
         ]);
     }
 
@@ -207,5 +216,38 @@ class FolderController extends Controller
 
         return redirect()->route('folders.index')
             ->with('success', 'Folder deleted successfully.');
+    }
+
+    public function duplicate(Folder $folder)
+    {
+        Gate::authorize('manage-folders');
+
+        $baseName = $folder->name . ' (Copy)';
+        $newName  = $baseName;
+        $counter  = 2;
+        while (Folder::where('name', $newName)->exists()) {
+            $newName = $folder->name . ' (Copy ' . $counter . ')';
+            $counter++;
+        }
+
+        Folder::create(['name' => $newName]);
+
+        return redirect()->route('folders.index')
+            ->with('success', "Folder duplicated as \"{$newName}\".");
+    }
+
+    public function assignUsers(Request $request, Folder $folder)
+    {
+        Gate::authorize('manage-folders');
+
+        $request->validate([
+            'user_ids'   => 'nullable|array',
+            'user_ids.*' => 'integer|exists:users,id',
+        ]);
+
+        $folder->assignedUsers()->sync($request->input('user_ids', []));
+
+        return redirect()->route('folders.index')
+            ->with('success', 'Folder assignments updated.');
     }
 }

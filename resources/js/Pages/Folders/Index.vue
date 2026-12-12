@@ -74,6 +74,24 @@
                   <v-icon name="hi-users" class="size-[1.2em]" />
                   <span>Athletes</span>
                 </Link>
+                <button
+                  v-if="can('manage', 'all')"
+                  type="button"
+                  @click="duplicateFolder(folder)"
+                  class="btn btn-info btn-outline btn-xs gap-1 cursor-pointer"
+                >
+                  <v-icon name="bi-files" class="size-[1.2em]" />
+                  <span>Duplicate</span>
+                </button>
+                <button
+                  v-if="can('manage', 'all')"
+                  type="button"
+                  @click="openAssignModal(folder)"
+                  class="btn btn-warning btn-outline btn-xs gap-1 cursor-pointer"
+                >
+                  <v-icon name="bi-person-plus" class="size-[1.2em]" />
+                  <span>Assign</span>
+                </button>
               </div>
             </div>
           </div>
@@ -176,6 +194,58 @@
           <button>close</button>
         </form>
       </dialog>
+
+      <!-- Assign Users Modal -->
+      <dialog :class="['modal', { 'modal-open': showAssignModal }]">
+        <div class="modal-box max-w-sm space-y-4">
+          <div class="flex items-center justify-between pb-2 border-b border-base-200">
+            <h3 class="font-extrabold text-base">Assign Officers to Folder</h3>
+            <button type="button" @click="showAssignModal = false" class="btn btn-outline btn-square btn-xs">
+              <v-icon name="hi-x" class="size-[1.2em]" />
+            </button>
+          </div>
+
+          <p v-if="selectedFolder" class="text-xs text-base-content/70">
+            Folder: <span class="font-bold">{{ selectedFolder.name }}</span>
+          </p>
+
+          <div v-if="users.length === 0" class="text-xs text-base-content/50 italic">
+            No officer accounts found.
+          </div>
+
+          <div v-else class="space-y-2 max-h-60 overflow-y-auto">
+            <label
+              v-for="user in users"
+              :key="user.id"
+              class="flex items-center gap-3 p-2 rounded-lg hover:bg-base-200 cursor-pointer"
+            >
+              <input
+                type="checkbox"
+                class="checkbox checkbox-primary checkbox-sm"
+                :value="user.id"
+                v-model="assignForm.user_ids"
+              />
+              <span class="text-sm font-medium">{{ user.name }}</span>
+              <span class="text-xs text-base-content/50">@{{ user.username }}</span>
+            </label>
+          </div>
+
+          <div class="modal-action">
+            <button type="button" @click="showAssignModal = false" class="btn btn-outline btn-xs">Cancel</button>
+            <button
+              type="button"
+              @click="saveAssign"
+              :disabled="assignForm.processing"
+              class="btn btn-primary btn-xs"
+            >
+              Save
+            </button>
+          </div>
+        </div>
+        <form method="dialog" class="modal-backdrop" @click="showAssignModal = false">
+          <button>close</button>
+        </form>
+      </dialog>
     </div>
   </AppLayout>
 </template>
@@ -195,9 +265,10 @@ const { can } = useAbility();
 const swal = inject('$swal');
 
 const props = defineProps({
-  folders: { type: Object, required: true },
-  filters: { type: Object, default: () => ({}) },
-  institutions: { type: Array, default: () => [] },
+  folders:      { type: Object, required: true },
+  filters:      { type: Object, default: () => ({}) },
+  institutions: { type: Array,  default: () => [] },
+  users:        { type: Array,  default: () => [] },
 });
 
 const searchQuery = ref(props.filters.search || '');
@@ -205,6 +276,11 @@ const showModal = ref(false);
 const showPdfModal = ref(false);
 const selectedFolderForPdf = ref(null);
 const selectedInstitutionId = ref(props.institutions?.[0]?.id || '');
+
+// Assign users modal state
+const showAssignModal = ref(false);
+const selectedFolder = ref(null);
+const assignForm = useForm({ user_ids: [] });
 
 const { options: institutionOptions, fetchOptions: fetchInstitutionOptions } = useSelect2Options('institutions');
 
@@ -232,6 +308,39 @@ function generateFolderPdf() {
   const url = `/folders/${selectedFolderForPdf.value.id}/export-pdf?institution_id=${selectedInstitutionId.value}`;
   window.open(url, '_blank');
   showPdfModal.value = false;
+}
+
+function openAssignModal(folder) {
+  selectedFolder.value = folder;
+  assignForm.user_ids = folder.assigned_users
+    ? folder.assigned_users.map(u => u.id)
+    : [];
+  showAssignModal.value = true;
+}
+
+function saveAssign() {
+  assignForm.post(`/folders/${selectedFolder.value.id}/assign-users`, {
+    onSuccess: () => {
+      showAssignModal.value = false;
+      assignForm.reset();
+    },
+  });
+}
+
+async function duplicateFolder(folder) {
+  const result = await swal.fire({
+    icon: 'question',
+    title: 'Duplicate Folder',
+    text: `Duplicate folder "${folder.name}"?`,
+    showCancelButton: true,
+    confirmButtonColor: '#3b82f6',
+    cancelButtonColor: '#64748b',
+    confirmButtonText: 'Yes, duplicate',
+    cancelButtonText: 'Cancel',
+  });
+  if (result.isConfirmed) {
+    router.post(`/folders/${folder.id}/duplicate`);
+  }
 }
 
 const folderForm = useForm({
