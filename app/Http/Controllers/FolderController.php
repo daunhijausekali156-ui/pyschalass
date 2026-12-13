@@ -215,6 +215,20 @@ class FolderController extends Controller
         ]);
     }
 
+    public function update(Request $request, Folder $folder)
+    {
+        Gate::authorize('manage-folders');
+
+        $request->validate([
+            'name' => 'required|string|max:255|unique:folders,name,' . $folder->id,
+        ]);
+
+        $folder->update(['name' => $request->name]);
+
+        return redirect()->route('folders.index')
+            ->with('success', 'Folder renamed successfully.');
+    }
+
     public function destroy(Folder $folder)
     {
         Gate::authorize('manage-folders');

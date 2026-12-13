@@ -51,9 +51,14 @@
                   <p class="text-[11px] text-base-content/60 font-medium">Created: {{ formatDate(folder.created_at) }}</p>
                 </div>
               </Link>
-              <button v-if="can('manage', 'all')" @click="deleteFolder(folder)" class="btn btn-outline btn-error btn-square btn-xs shrink-0">
-                <v-icon name="hi-trash" class="size-[1.2em]" />
-              </button>
+              <div v-if="can('manage', 'all')" class="flex items-center gap-1 shrink-0">
+                <button @click.prevent="openEditModal(folder)" class="btn btn-outline btn-warning btn-square btn-xs">
+                  <v-icon name="hi-pencil" class="size-[1.2em]" />
+                </button>
+                <button @click.prevent="deleteFolder(folder)" class="btn btn-outline btn-error btn-square btn-xs">
+                  <v-icon name="hi-trash" class="size-[1.2em]" />
+                </button>
+              </div>
             </div>
 
             <div class="pt-2 border-t border-base-200 flex items-center justify-between text-xs flex-wrap gap-2">
@@ -138,6 +143,41 @@
           </form>
         </div>
         <form method="dialog" class="modal-backdrop" @click="showModal = false">
+          <button>close</button>
+        </form>
+      </dialog>
+
+      <!-- Edit Folder Modal -->
+      <dialog :class="['modal', { 'modal-open': showEditModal }]">
+        <div class="modal-box max-w-xs space-y-4">
+          <div class="flex items-center justify-between pb-2 border-b border-base-200">
+            <h3 class="font-extrabold text-base">Rename Folder</h3>
+            <button type="button" @click="showEditModal = false" class="btn btn-outline btn-square btn-xs">
+              <v-icon name="hi-x" class="size-[1.2em]" />
+            </button>
+          </div>
+          <form @submit.prevent="saveEdit" class="space-y-4">
+            <div v-if="Object.keys(editForm.errors).length > 0" class="alert alert-error text-xs p-3">
+              <div class="flex flex-col gap-1">
+                <div v-for="(err, field) in editForm.errors" :key="field" class="flex items-center gap-2">
+                  <v-icon name="hi-exclamation-circle" class="w-4 h-4 shrink-0" />
+                  <span>{{ err }}</span>
+                </div>
+              </div>
+            </div>
+            <div class="form-control">
+              <label class="label text-xs font-bold p-0 mb-1">Folder Name <span class="text-error">*</span></label>
+              <input type="text" v-model="editForm.name" required placeholder="Folder name..." class="input input-bordered input-sm w-full">
+            </div>
+            <div class="modal-action">
+              <button type="button" @click="showEditModal = false" class="btn btn-outline btn-xs">Cancel</button>
+              <button type="submit" :disabled="editForm.processing" class="btn btn-warning btn-xs">
+                Save Changes
+              </button>
+            </div>
+          </form>
+        </div>
+        <form method="dialog" class="modal-backdrop" @click="showEditModal = false">
           <button>close</button>
         </form>
       </dialog>
@@ -298,6 +338,26 @@ const selectedInstitutionId = ref(props.institutions?.[0]?.id || '');
 const showAssignModal = ref(false);
 const selectedFolder = ref(null);
 const assignForm = useForm({ user_ids: [] });
+
+// Edit folder modal state
+const showEditModal = ref(false);
+const editingFolder = ref(null);
+const editForm = useForm({ name: '' });
+
+function openEditModal(folder) {
+  editingFolder.value = folder;
+  editForm.name = folder.name;
+  showEditModal.value = true;
+}
+
+function saveEdit() {
+  editForm.put(`/folders/${editingFolder.value.id}`, {
+    onSuccess: () => {
+      showEditModal.value = false;
+      editForm.reset();
+    },
+  });
+}
 
 // Convert users prop to select options format
 const officerOptions = computed(() =>
