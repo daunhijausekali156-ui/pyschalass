@@ -259,16 +259,29 @@
           <!-- Multiselect dropdown -->
           <div class="form-control space-y-1">
             <label class="text-xs font-bold">Select Officers <span class="text-error">*</span></label>
-            <p class="text-[11px] text-base-content/50">Only active officer accounts from Account Management are listed.</p>
-            <Select
-              v-model="assignForm.user_ids"
-              :options="officerOptions"
-              :multiple="true"
-              placeholder="Search and select officers..."
-              class="w-full text-sm"
-              :teleport="true"
-              :close-on-select="false"
-            />
+            <p class="text-[11px] text-base-content/50">Only officer accounts from Account Management are listed. Hold Ctrl to select multiple.</p>
+            <div v-if="users.length === 0" class="text-xs text-base-content/50 italic py-4 text-center border border-dashed border-base-200 rounded-lg">
+              No officer accounts found in Account Management.
+            </div>
+            <div v-else class="space-y-1 max-h-48 overflow-y-auto border border-base-200 rounded-lg p-1">
+              <label
+                v-for="u in users"
+                :key="u.id"
+                class="flex items-center gap-3 p-2 rounded-lg hover:bg-base-200 cursor-pointer"
+                :class="assignForm.user_ids.includes(Number(u.id)) ? 'bg-primary/10 border border-primary/30' : 'border border-transparent'"
+              >
+                <input
+                  type="checkbox"
+                  class="checkbox checkbox-primary checkbox-sm shrink-0"
+                  :value="Number(u.id)"
+                  v-model="assignForm.user_ids"
+                />
+                <div class="min-w-0 flex-1">
+                  <p class="text-sm font-semibold truncate">{{ u.name }}</p>
+                  <p class="text-xs text-base-content/50">@{{ u.username }}<span v-if="u.instansi"> · {{ u.instansi }}</span></p>
+                </div>
+              </label>
+            </div>
           </div>
 
           <!-- Selected badges -->
@@ -278,7 +291,7 @@
               :key="uid"
               class="badge badge-primary badge-sm gap-1"
             >
-              {{ officerOptions.find(o => o.value === uid)?.label || uid }}
+              {{ users.find(o => Number(o.id) === uid)?.name || uid }}
               <button type="button" @click="assignForm.user_ids = assignForm.user_ids.filter(id => id !== uid)">
                 <v-icon name="hi-x" class="w-2.5 h-2.5" />
               </button>
