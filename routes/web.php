@@ -157,6 +157,23 @@ Route::middleware(['auth', 'fingerprint'])->group(function () {
         return response()->json($users);
     })->middleware('auth');
 
+    Route::get('debug/tables', function () {
+        $tables = \Illuminate\Support\Facades\DB::select("SELECT name FROM sqlite_master WHERE type='table' ORDER BY name");
+        return response()->json($tables);
+    })->middleware('auth');
+
+    Route::get('debug/folder-users', function () {
+        $users = \App\Models\User::where('role', 'officer')
+            ->select(['id', 'name', 'username', 'instansi'])
+            ->orderBy('name')
+            ->get();
+        $hasFolderUserTable = \Illuminate\Support\Facades\Schema::hasTable('folder_user');
+        return response()->json([
+            'officers' => $users,
+            'folder_user_table_exists' => $hasFolderUserTable,
+        ]);
+    })->middleware('auth');
+
     // Select2 & API Helpers
     Route::get('api/sport-branches/{id}/details', [SportBranchController::class, 'getDetails'])->name('api.sport-branches.details');
     Route::get('api/select2/sport-branches', [Select2Controller::class, 'sportBranches'])->name('api.select2.sport-branches');
