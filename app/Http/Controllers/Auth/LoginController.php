@@ -75,6 +75,13 @@ class LoginController extends Controller
             ]);
         }
 
+        // Block kader role from accessing PhysicalScore system
+        if ($user->role === \App\Enums\UserRole::Kader->value) {
+            return back()->withErrors([
+                'username' => 'Akun ini tidak memiliki akses ke sistem PhysicalScore.',
+            ]);
+        }
+
         $maxDevices = max(1, (int) ($user->max_devices ?? 1));
 
         $fingerprintService = new DeviceFingerprintService();

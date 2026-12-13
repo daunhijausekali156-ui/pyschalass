@@ -172,9 +172,6 @@ const navItems = [
   { href: '/folders',             check: '/folders',             icon: 'hi-folder',         label: 'Data Folders',          subject: 'Folder' },
   { href: '/final-report',        check: '/final-report',        icon: 'hi-document-text',  label: 'Final Report',          subject: 'Report' },
   { href: '/exports',             check: '/exports',             icon: 'hi-download',       label: 'Export Center',         subject: 'Export' },
-  { href: '/screening/mulai',     check: '/screening',           icon: 'hi-device-mobile',  label: 'Skrining Anak',         subject: 'Screening' },
-  { href: '/screening',           check: '/screening',           icon: 'hi-calendar',       label: 'Riwayat Skrining',      subject: 'Screening' },
-  { href: '/perpustakaan',        check: '/perpustakaan',        icon: 'hi-document-duplicate', label: 'Perpustakaan',      subject: 'Library' },
   { href: '/institutions',        check: '/institutions',        icon: 'hi-cog',            label: 'Institution Settings',  subject: 'Institution' },
   { href: '/users',               check: '/users',               icon: 'hi-user-group',     label: 'Account Management',    subject: 'User' },
 ];

@@ -13,7 +13,7 @@ export function buildRules(user) {
   if (!user) return rules;
 
   if (user.role === 'admin') {
-    // Admin has unrestricted access — mirrors Gate::before() in Laravel
+    // Admin has unrestricted access
     rules.push({ action: 'manage', subject: 'all' });
   } else if (user.role === 'officer') {
     // Officer: dashboard, athletes, own sport branches, own benchmarks, folders (read-only), comparison
@@ -25,12 +25,8 @@ export function buildRules(user) {
     rules.push({ action: 'read',   subject: 'Comparison' });
     rules.push({ action: 'read',   subject: 'Export' });
     rules.push({ action: 'manage', subject: 'CameraAssessment' });
-  } else if (user.role === 'kader') {
-    // Kader: dashboard, screening anak, riwayat skrining, perpustakaan (baca)
-    rules.push({ action: 'read',   subject: 'Dashboard' });
-    rules.push({ action: 'manage', subject: 'Screening' });
-    rules.push({ action: 'read',   subject: 'Library' });
   }
+  // Kader role is not used in PhysicalScore system
 
   return rules;
 }
