@@ -39,7 +39,7 @@ class FolderController extends Controller
             $query->where('name', 'like', "%{$search}%");
         }
 
-        $query->with('assignedUsers:id');
+        $query->with('assignedUsers:id,name,username');
 
         $folders = $query->paginate($perPage)->onEachSide(1)->withQueryString();
 
@@ -48,7 +48,8 @@ class FolderController extends Controller
             'filters'      => $request->only(['search']),
             'institutions' => Institution::select(['id', 'name'])->orderBy('name')->get(),
             'users'        => \App\Models\User::where('role', UserRole::Officer->value)
-                                 ->select(['id', 'name', 'username'])
+                                 ->where('is_active', true)
+                                 ->select(['id', 'name', 'username', 'instansi'])
                                  ->orderBy('name')
                                  ->get(),
         ]);
@@ -236,10 +237,16 @@ class FolderController extends Controller
             $counter++;
         }
 
-        Folder::create(['name' => $newName]);
+        $newFolder = Folder::create(['name' => $newName]);
+
+        // Attach all athletes from the original folder into the new folder
+        $athleteIds = $folder->athletes()->pluck('athletes.id')->toArray();
+        if (!empty($athleteIds)) {
+            $newFolder->athletes()->attach($athleteIds);
+        }
 
         return redirect()->route('folders.index')
-            ->with('success', "Folder duplicated as \"{$newName}\".");
+            ->with('success', "Folder duplicated as \"{$newName}\" with " . count($athleteIds) . " athlete(s).");
     }
 
     public function assignUsers(Request $request, Folder $folder)

@@ -197,7 +197,7 @@
 
       <!-- Assign Users Modal -->
       <dialog :class="['modal', { 'modal-open': showAssignModal }]">
-        <div class="modal-box max-w-sm space-y-4">
+        <div class="modal-box max-w-sm space-y-4 !overflow-visible">
           <div class="flex items-center justify-between pb-2 border-b border-base-200">
             <h3 class="font-extrabold text-base">Assign Officers to Folder</h3>
             <button type="button" @click="showAssignModal = false" class="btn btn-outline btn-square btn-xs">
@@ -205,30 +205,46 @@
             </button>
           </div>
 
-          <p v-if="selectedFolder" class="text-xs text-base-content/70">
-            Folder: <span class="font-bold">{{ selectedFolder.name }}</span>
-          </p>
-
-          <div v-if="users.length === 0" class="text-xs text-base-content/50 italic">
-            No officer accounts found.
+          <!-- Folder info -->
+          <div v-if="selectedFolder" class="flex items-center gap-3 p-3 bg-base-200 rounded-lg">
+            <div class="w-9 h-9 rounded-xl bg-warning/10 text-warning flex items-center justify-center shrink-0">
+              <v-icon name="hi-folder" class="w-5 h-5" />
+            </div>
+            <div class="min-w-0">
+              <p class="font-bold text-sm truncate">{{ selectedFolder.name }}</p>
+              <p class="text-xs text-base-content/50">{{ selectedFolder.athletes_count || 0 }} Athletes</p>
+            </div>
           </div>
 
-          <div v-else class="space-y-2 max-h-60 overflow-y-auto">
-            <label
-              v-for="user in users"
-              :key="user.id"
-              class="flex items-center gap-3 p-2 rounded-lg hover:bg-base-200 cursor-pointer"
+          <!-- Multiselect dropdown -->
+          <div class="form-control space-y-1">
+            <label class="text-xs font-bold">Select Officers <span class="text-error">*</span></label>
+            <p class="text-[11px] text-base-content/50">Only active officer accounts from Account Management are listed.</p>
+            <Select
+              v-model="assignForm.user_ids"
+              :options="officerOptions"
+              :multiple="true"
+              placeholder="Search and select officers..."
+              class="w-full text-sm"
+              :teleport="true"
+              :close-on-select="false"
+            />
+          </div>
+
+          <!-- Selected badges -->
+          <div v-if="assignForm.user_ids.length > 0" class="flex flex-wrap gap-1.5">
+            <span
+              v-for="uid in assignForm.user_ids"
+              :key="uid"
+              class="badge badge-primary badge-sm gap-1"
             >
-              <input
-                type="checkbox"
-                class="checkbox checkbox-primary checkbox-sm"
-                :value="user.id"
-                v-model="assignForm.user_ids"
-              />
-              <span class="text-sm font-medium">{{ user.name }}</span>
-              <span class="text-xs text-base-content/50">@{{ user.username }}</span>
-            </label>
+              {{ officerOptions.find(o => o.value === uid)?.label || uid }}
+              <button type="button" @click="assignForm.user_ids = assignForm.user_ids.filter(id => id !== uid)">
+                <v-icon name="hi-x" class="w-2.5 h-2.5" />
+              </button>
+            </span>
           </div>
+          <p v-else class="text-[11px] text-base-content/40 italic">No officers selected — saving will remove all existing assignments.</p>
 
           <div class="modal-action">
             <button type="button" @click="showAssignModal = false" class="btn btn-outline btn-xs">Cancel</button>
@@ -236,9 +252,10 @@
               type="button"
               @click="saveAssign"
               :disabled="assignForm.processing"
-              class="btn btn-primary btn-xs"
+              class="btn btn-primary btn-xs gap-1"
             >
-              Save
+              <v-icon name="hi-check" class="size-[1.2em]" />
+              Save Assignment
             </button>
           </div>
         </div>
@@ -251,7 +268,7 @@
 </template>
 
 <script setup>
-import { ref, inject, onMounted } from 'vue';
+import { ref, inject, onMounted, computed } from 'vue';
 import { useForm, Link, router } from '@inertiajs/vue3';
 import { Select } from 'vue3-select-component';
 import 'vue3-select-component/styles';
@@ -281,6 +298,14 @@ const selectedInstitutionId = ref(props.institutions?.[0]?.id || '');
 const showAssignModal = ref(false);
 const selectedFolder = ref(null);
 const assignForm = useForm({ user_ids: [] });
+
+// Convert users prop to select options format
+const officerOptions = computed(() =>
+  props.users.map(u => ({
+    label: u.instansi ? `${u.name} (@${u.username}) · ${u.instansi}` : `${u.name} (@${u.username})`,
+    value: u.id,
+  }))
+);
 
 const { options: institutionOptions, fetchOptions: fetchInstitutionOptions } = useSelect2Options('institutions');
 
@@ -312,9 +337,8 @@ function generateFolderPdf() {
 
 function openAssignModal(folder) {
   selectedFolder.value = folder;
-  assignForm.user_ids = folder.assigned_users
-    ? folder.assigned_users.map(u => u.id)
-    : [];
+  // assigned_users now includes id, name, username from eager load
+  assignForm.user_ids = (folder.assigned_users || []).map(u => u.id);
   showAssignModal.value = true;
 }
 
