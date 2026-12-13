@@ -253,6 +253,30 @@
         </form>
       </dialog>
     </div>
+
+    <!-- Undo Delete Toast -->
+    <Transition name="toast">
+      <div v-if="undoVisible" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 w-full max-w-sm px-4">
+        <div class="bg-base-100 border border-base-300 shadow-xl rounded-xl overflow-hidden">
+          <div class="flex items-center gap-3 px-4 py-3">
+            <div class="w-8 h-8 rounded-full bg-error/10 text-error flex items-center justify-center shrink-0">
+              <v-icon name="hi-trash" class="w-4 h-4" />
+            </div>
+            <div class="flex-1 min-w-0">
+              <p class="text-sm font-semibold text-base-content truncate">Athlete deleted</p>
+              <p class="text-xs text-base-content/50 truncate">{{ undoAthleteName }}</p>
+            </div>
+            <button @click="undoDelete" class="btn btn-warning btn-sm gap-1 shrink-0 font-bold">
+              <v-icon name="hi-arrow-uturn-left" class="w-3.5 h-3.5" />
+              Undo
+            </button>
+          </div>
+          <div class="h-1 bg-base-200">
+            <div class="h-1 bg-warning transition-none" :style="{ width: undoProgress + '%' }"></div>
+          </div>
+        </div>
+      </div>
+    </Transition>
   </AppLayout>
 </template>
 
@@ -267,6 +291,48 @@ import { useSelect2Options } from '@/Composables/useSelect2Options';
 import { useAbility } from '@/Composables/useAbility';
 
 const swal = inject('$swal');
+
+// Undo toast state
+const undoToast = ref(null); // { id, name, timer }
+const undoVisible = ref(false);
+const undoProgress = ref(100);
+const undoAthleteId = ref(null);
+const undoAthleteName = ref('');
+
+function showUndoToast(athleteId, athleteName) {
+  if (undoToast.value) {
+    clearInterval(undoToast.value);
+    undoToast.value = null;
+  }
+  undoAthleteId.value = athleteId;
+  undoAthleteName.value = athleteName;
+  undoProgress.value = 100;
+  undoVisible.value = true;
+
+  const duration = 5000;
+  const interval = 50;
+  const steps = duration / interval;
+  let current = steps;
+
+  undoToast.value = setInterval(() => {
+    current--;
+    undoProgress.value = (current / steps) * 100;
+    if (current <= 0) {
+      clearInterval(undoToast.value);
+      undoToast.value = null;
+      undoVisible.value = false;
+    }
+  }, interval);
+}
+
+function undoDelete() {
+  if (undoToast.value) {
+    clearInterval(undoToast.value);
+    undoToast.value = null;
+  }
+  undoVisible.value = false;
+  router.post('/athletes/' + undoAthleteId.value + '/restore');
+}
 const page = usePage();
 const authUser = computed(() => page.props.auth?.user || {});
 const { can } = useAbility();
@@ -420,7 +486,11 @@ async function deleteAthlete(athlete) {
     cancelButtonText: 'Cancel',
   });
   if (result.isConfirmed) {
-    router.delete('/athletes/' + athlete.id);
+    router.delete('/athletes/' + athlete.id, {
+      onSuccess: () => {
+        showUndoToast(athlete.id, athlete.name);
+      }
+    });
   }
 }
 
@@ -464,3 +534,13 @@ function exportPdf() {
   window.open(`/athletes/export/pdf?${params}`, '_blank');
 }
 </script>
+
+<style scoped>
+.toast-enter-active, .toast-leave-active {
+  transition: all 0.3s ease;
+}
+.toast-enter-from, .toast-leave-to {
+  opacity: 0;
+  transform: translate(-50%, 1rem);
+}
+</style>

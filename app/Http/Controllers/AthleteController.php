@@ -289,7 +289,20 @@ class AthleteController extends Controller
         $athlete->delete();
 
         return redirect()->route('athletes.index')
-            ->with('success', 'Athlete deleted successfully.');
+            ->with('success', 'Athlete deleted successfully.')
+            ->with('deleted_athlete_id', $athlete->id);
+    }
+
+    public function restore(int $id)
+    {
+        Gate::authorize('delete-athletes');
+        $athlete = Athlete::withTrashed()->findOrFail($id);
+        $user = auth()->user();
+        if ($user && $user->role === UserRole::Officer->value && $athlete->user_id !== $user->id) {
+            abort(403, 'Unauthorized access to this athlete.');
+        }
+        $athlete->restore();
+        return back()->with('success', 'Athlete restored successfully.');
     }
 
     public function destroyAll()

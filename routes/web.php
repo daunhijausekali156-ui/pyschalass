@@ -114,6 +114,7 @@ Route::middleware(['auth', 'fingerprint'])->group(function () {
     Route::middleware('can:delete-athletes')->group(function () {
         Route::delete('athletes/delete-all', [AthleteController::class, 'destroyAll'])->name('athletes.destroy-all');
         Route::delete('athletes/{athlete}', [AthleteController::class, 'destroy'])->name('athletes.destroy');
+        Route::post('athletes/{id}/restore', [AthleteController::class, 'restore'])->name('athletes.restore');
     });
 
     Route::post('athletes/{athlete}/save-trial', [AthleteController::class, 'saveTrial'])->name('athletes.save-trial');
