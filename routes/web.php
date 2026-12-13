@@ -151,19 +151,6 @@ Route::middleware(['auth', 'fingerprint'])->group(function () {
     Route::post('perpustakaan', [App\Http\Controllers\LibraryController::class, 'store'])->name('library.store');
     Route::delete('perpustakaan/{karyaIlmiah}', [App\Http\Controllers\LibraryController::class, 'destroy'])->name('library.destroy');
 
-    // Debug: cek props folders index
-    Route::get('debug/folder-props', function () {
-        $users = \App\Models\User::where('role', \App\Enums\UserRole::Officer->value)
-            ->select(['id', 'name', 'username', 'instansi'])
-            ->orderBy('name')
-            ->get();
-        return response()->json([
-            'users_count' => $users->count(),
-            'users' => $users,
-            'officer_value' => \App\Enums\UserRole::Officer->value,
-        ]);
-    })->middleware('auth');
-
     // Select2 & API Helpers
     Route::get('api/sport-branches/{id}/details', [SportBranchController::class, 'getDetails'])->name('api.sport-branches.details');
     Route::get('api/select2/sport-branches', [Select2Controller::class, 'sportBranches'])->name('api.select2.sport-branches');

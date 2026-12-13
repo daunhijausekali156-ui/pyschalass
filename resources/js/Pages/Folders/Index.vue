@@ -237,38 +237,51 @@
 
       <!-- Assign Users Modal -->
       <dialog :class="['modal', { 'modal-open': showAssignModal }]">
-        <div class="modal-box max-w-sm space-y-4 !overflow-visible">
-          <div class="flex items-center justify-between pb-2 border-b border-base-200">
-            <h3 class="font-extrabold text-base">Assign Officers to Folder</h3>
-            <button type="button" @click="showAssignModal = false" class="btn btn-outline btn-square btn-xs">
+        <div class="modal-box max-w-md space-y-4">
+          <!-- Header -->
+          <div class="flex items-center justify-between pb-3 border-b border-base-200">
+            <div class="flex items-center gap-2">
+              <div class="w-8 h-8 rounded-lg bg-warning/10 text-warning flex items-center justify-center">
+                <v-icon name="bi-person-plus" class="w-4 h-4" />
+              </div>
+              <h3 class="font-extrabold text-base">Assign Officers to Folder</h3>
+            </div>
+            <button type="button" @click="showAssignModal = false" class="btn btn-ghost btn-square btn-xs">
               <v-icon name="hi-x" class="size-[1.2em]" />
             </button>
           </div>
 
           <!-- Folder info -->
-          <div v-if="selectedFolder" class="flex items-center gap-3 p-3 bg-base-200 rounded-lg">
-            <div class="w-9 h-9 rounded-xl bg-warning/10 text-warning flex items-center justify-center shrink-0">
+          <div v-if="selectedFolder" class="flex items-center gap-3 p-3 rounded-xl bg-base-200/60 border border-base-200">
+            <div class="w-9 h-9 rounded-xl bg-primary/10 text-primary flex items-center justify-center shrink-0">
               <v-icon name="hi-folder" class="w-5 h-5" />
             </div>
-            <div class="min-w-0">
+            <div class="min-w-0 flex-1">
               <p class="font-bold text-sm truncate">{{ selectedFolder.name }}</p>
-              <p class="text-xs text-base-content/50">{{ selectedFolder.athletes_count || 0 }} Athletes</p>
+              <p class="text-[11px] text-base-content/50 font-medium">{{ selectedFolder.athletes_count || 0 }} Athletes · Created {{ formatDate(selectedFolder.created_at) }}</p>
             </div>
           </div>
 
-          <!-- Multiselect dropdown -->
-          <div class="form-control space-y-1">
-            <label class="text-xs font-bold">Select Officers <span class="text-error">*</span></label>
-            <p class="text-[11px] text-base-content/50">Only officer accounts from Account Management are listed. Hold Ctrl to select multiple.</p>
-            <div v-if="users.length === 0" class="text-xs text-base-content/50 italic py-4 text-center border border-dashed border-base-200 rounded-lg">
-              No officer accounts found in Account Management.
+          <!-- Officer list -->
+          <div class="space-y-2">
+            <div class="flex items-center justify-between">
+              <label class="text-xs font-bold text-base-content">Officers</label>
+              <span class="text-[11px] text-base-content/40 font-medium">{{ assignForm.user_ids.length }} selected</span>
             </div>
-            <div v-else class="space-y-1 max-h-48 overflow-y-auto border border-base-200 rounded-lg p-1">
+
+            <div v-if="users.length === 0" class="flex flex-col items-center justify-center gap-2 py-8 border border-dashed border-base-200 rounded-xl bg-base-200/20">
+              <v-icon name="hi-users" class="w-8 h-8 text-base-content/20" />
+              <p class="text-xs text-base-content/40 font-medium">No officer accounts in Account Management</p>
+            </div>
+
+            <div v-else class="space-y-1 max-h-52 overflow-y-auto rounded-xl border border-base-200 p-1.5">
               <label
                 v-for="u in users"
                 :key="u.id"
-                class="flex items-center gap-3 p-2 rounded-lg hover:bg-base-200 cursor-pointer"
-                :class="assignForm.user_ids.includes(Number(u.id)) ? 'bg-primary/10 border border-primary/30' : 'border border-transparent'"
+                class="flex items-center gap-3 px-3 py-2.5 rounded-lg cursor-pointer transition-all"
+                :class="assignForm.user_ids.includes(Number(u.id))
+                  ? 'bg-primary/10 border border-primary/25 shadow-xs'
+                  : 'hover:bg-base-200 border border-transparent'"
               >
                 <input
                   type="checkbox"
@@ -276,40 +289,48 @@
                   :value="Number(u.id)"
                   v-model="assignForm.user_ids"
                 />
-                <div class="min-w-0 flex-1">
-                  <p class="text-sm font-semibold truncate">{{ u.name }}</p>
-                  <p class="text-xs text-base-content/50">@{{ u.username }}<span v-if="u.instansi"> · {{ u.instansi }}</span></p>
+                <div class="w-8 h-8 rounded-full bg-base-300 flex items-center justify-center shrink-0 text-xs font-bold text-base-content/60">
+                  {{ u.name.charAt(0).toUpperCase() }}
                 </div>
+                <div class="min-w-0 flex-1">
+                  <p class="text-sm font-semibold truncate leading-tight">{{ u.name }}</p>
+                  <p class="text-[11px] text-base-content/50 truncate">
+                    @{{ u.username }}<span v-if="u.instansi"> · {{ u.instansi }}</span>
+                  </p>
+                </div>
+                <v-icon v-if="assignForm.user_ids.includes(Number(u.id))" name="hi-check-circle" class="w-4 h-4 text-primary shrink-0" />
               </label>
             </div>
+
+            <p v-if="assignForm.user_ids.length === 0" class="text-[11px] text-base-content/35 italic px-1">
+              No officers selected — saving will clear all existing assignments for this folder.
+            </p>
           </div>
 
-          <!-- Selected badges -->
-          <div v-if="assignForm.user_ids.length > 0" class="flex flex-wrap gap-1.5">
-            <span
-              v-for="uid in assignForm.user_ids"
-              :key="uid"
-              class="badge badge-primary badge-sm gap-1"
-            >
-              {{ users.find(o => Number(o.id) === uid)?.name || uid }}
-              <button type="button" @click="assignForm.user_ids = assignForm.user_ids.filter(id => id !== uid)">
-                <v-icon name="hi-x" class="w-2.5 h-2.5" />
-              </button>
-            </span>
-          </div>
-          <p v-else class="text-[11px] text-base-content/40 italic">No officers selected — saving will remove all existing assignments.</p>
-
-          <div class="modal-action">
-            <button type="button" @click="showAssignModal = false" class="btn btn-outline btn-xs">Cancel</button>
+          <!-- Actions -->
+          <div class="flex items-center justify-between pt-1 border-t border-base-200">
             <button
+              v-if="assignForm.user_ids.length > 0"
               type="button"
-              @click="saveAssign"
-              :disabled="assignForm.processing"
-              class="btn btn-primary btn-xs gap-1"
+              @click="assignForm.user_ids = []"
+              class="btn btn-ghost btn-xs text-base-content/50 gap-1"
             >
-              <v-icon name="hi-check" class="size-[1.2em]" />
-              Save Assignment
+              <v-icon name="hi-x" class="size-[1em]" />
+              Clear all
             </button>
+            <span v-else></span>
+            <div class="flex gap-2">
+              <button type="button" @click="showAssignModal = false" class="btn btn-outline btn-sm">Cancel</button>
+              <button
+                type="button"
+                @click="saveAssign"
+                :disabled="assignForm.processing"
+                class="btn btn-primary btn-sm gap-1.5"
+              >
+                <v-icon name="hi-check" class="size-[1.1em]" />
+                Save Assignment
+              </button>
+            </div>
           </div>
         </div>
         <form method="dialog" class="modal-backdrop" @click="showAssignModal = false">
