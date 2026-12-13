@@ -151,6 +151,12 @@ Route::middleware(['auth', 'fingerprint'])->group(function () {
     Route::post('perpustakaan', [App\Http\Controllers\LibraryController::class, 'store'])->name('library.store');
     Route::delete('perpustakaan/{karyaIlmiah}', [App\Http\Controllers\LibraryController::class, 'destroy'])->name('library.destroy');
 
+    // Debug: cek users officer di production (hapus setelah selesai)
+    Route::get('debug/officers', function () {
+        $users = \App\Models\User::select(['id', 'name', 'username', 'role', 'is_active'])->get();
+        return response()->json($users);
+    })->middleware('auth');
+
     // Select2 & API Helpers
     Route::get('api/sport-branches/{id}/details', [SportBranchController::class, 'getDetails'])->name('api.sport-branches.details');
     Route::get('api/select2/sport-branches', [Select2Controller::class, 'sportBranches'])->name('api.select2.sport-branches');
