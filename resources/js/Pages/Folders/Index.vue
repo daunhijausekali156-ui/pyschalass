@@ -363,7 +363,7 @@ function saveEdit() {
 const officerOptions = computed(() =>
   props.users.map(u => ({
     label: u.instansi ? `${u.name} (@${u.username}) · ${u.instansi}` : `${u.name} (@${u.username})`,
-    value: u.id,
+    value: Number(u.id),
   }))
 );
 
