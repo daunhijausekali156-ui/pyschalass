@@ -11,7 +11,7 @@ class Folder extends Model
 {
     use HasFactory;
 
-    protected $fillable = ['name'];
+    protected $fillable = ['name', 'max_athletes'];
 
     public function athletes(): BelongsToMany
     {

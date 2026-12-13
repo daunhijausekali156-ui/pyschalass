@@ -63,7 +63,12 @@
 
             <div class="pt-2 border-t border-base-200 flex items-center justify-between text-xs flex-wrap gap-2">
               <span class="text-base-content/70 font-semibold">
-                <span class="font-bold text-base-content">{{ folder.athletes_count || 0 }}</span> Athletes
+                <span class="font-bold text-base-content">{{ folder.athletes_count || 0 }}</span>
+                <span> / </span>
+                <span class="font-bold" :class="folder.max_athletes ? 'text-base-content' : 'text-base-content/40'">
+                  {{ folder.max_athletes || 'Unlimited' }}
+                </span>
+                Athletes
               </span>
 
               <div class="flex items-center gap-1.5 flex-wrap">
@@ -133,6 +138,10 @@
               <label class="label text-xs font-bold p-0 mb-1">Folder Name <span class="text-error">*</span></label>
               <input type="text" v-model="folderForm.name" required placeholder="e.g.: Phase I Physical Test 2026" class="input input-bordered input-sm w-full">
             </div>
+            <div class="form-control">
+              <label class="label text-xs font-bold p-0 mb-1">Max Athletes <span class="text-base-content/40 font-normal">(optional, leave empty for unlimited)</span></label>
+              <input type="number" v-model="folderForm.max_athletes" min="1" placeholder="e.g. 100" class="input input-bordered input-sm w-full">
+            </div>
 
             <div class="modal-action">
               <button type="button" @click="showModal = false" class="btn btn-outline btn-xs">Cancel</button>
@@ -168,6 +177,10 @@
             <div class="form-control">
               <label class="label text-xs font-bold p-0 mb-1">Folder Name <span class="text-error">*</span></label>
               <input type="text" v-model="editForm.name" required placeholder="Folder name..." class="input input-bordered input-sm w-full">
+            </div>
+            <div class="form-control">
+              <label class="label text-xs font-bold p-0 mb-1">Max Athletes <span class="text-base-content/40 font-normal">(optional, leave empty for unlimited)</span></label>
+              <input type="number" v-model="editForm.max_athletes" min="1" placeholder="e.g. 100" class="input input-bordered input-sm w-full">
             </div>
             <div class="modal-action">
               <button type="button" @click="showEditModal = false" class="btn btn-outline btn-xs">Cancel</button>
@@ -403,7 +416,7 @@ const assignForm = useForm({ user_ids: [] });
 // Edit folder modal state
 const showEditModal = ref(false);
 const editingFolder = ref(null);
-const editForm = useForm({ name: '' });
+const editForm = useForm({ name: '', max_athletes: '' });
 
 // Officer search dalam assign modal
 const officerSearch = ref('');
@@ -420,6 +433,7 @@ const filteredOfficers = computed(() => {
 function openEditModal(folder) {
   editingFolder.value = folder;
   editForm.name = folder.name;
+  editForm.max_athletes = folder.max_athletes || '';
   showEditModal.value = true;
 }
 
@@ -502,6 +516,7 @@ async function duplicateFolder(folder) {
 
 const folderForm = useForm({
   name: '',
+  max_athletes: '',
 });
 
 let searchTimeout = null;

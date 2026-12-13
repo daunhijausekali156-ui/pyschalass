@@ -185,11 +185,13 @@ class FolderController extends Controller
         Gate::authorize('manage-folders');
 
         $request->validate([
-            'name' => 'required|string|max:255|unique:folders,name',
+            'name'         => 'required|string|max:255|unique:folders,name',
+            'max_athletes' => 'nullable|integer|min:1',
         ]);
 
         Folder::create([
-            'name' => $request->name,
+            'name'         => $request->name,
+            'max_athletes' => $request->max_athletes ?: null,
         ]);
 
         return redirect()->route('folders.index')
@@ -201,16 +203,18 @@ class FolderController extends Controller
         Gate::authorize('manage-folders');
 
         $request->validate([
-            'name' => 'required|string|max:255|unique:folders,name',
+            'name'         => 'required|string|max:255|unique:folders,name',
+            'max_athletes' => 'nullable|integer|min:1',
         ]);
 
         $folder = Folder::create([
-            'name' => $request->name,
+            'name'         => $request->name,
+            'max_athletes' => $request->max_athletes ?: null,
         ]);
 
         return response()->json([
             'success' => true,
-            'folder' => $folder,
+            'folder'  => $folder,
         ]);
     }
 
@@ -219,13 +223,17 @@ class FolderController extends Controller
         Gate::authorize('manage-folders');
 
         $request->validate([
-            'name' => 'required|string|max:255|unique:folders,name,' . $folder->id,
+            'name'         => 'required|string|max:255|unique:folders,name,' . $folder->id,
+            'max_athletes' => 'nullable|integer|min:1',
         ]);
 
-        $folder->update(['name' => $request->name]);
+        $folder->update([
+            'name'         => $request->name,
+            'max_athletes' => $request->max_athletes ?: null,
+        ]);
 
         return redirect()->route('folders.index')
-            ->with('success', 'Folder renamed successfully.');
+            ->with('success', 'Folder updated successfully.');
     }
 
     public function destroy(Folder $folder)
