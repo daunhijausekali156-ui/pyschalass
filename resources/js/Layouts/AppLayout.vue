@@ -79,7 +79,11 @@
                   :data-tip="item.label"
                 >
                   <v-icon :name="item.icon" class="w-4 h-4 shrink-0" />
-                  <span class="is-drawer-close:hidden">{{ item.label }}</span>
+                  <span class="is-drawer-close:hidden flex-1">{{ item.label }}</span>
+                  <span
+                    v-if="item.href === '/trash' && trashCount > 0"
+                    class="badge badge-error badge-sm is-drawer-close:hidden"
+                  >{{ trashCount }}</span>
                 </Link>
               </li>
             </template>
@@ -125,6 +129,7 @@ import { useAbility } from '@/Composables/useAbility';
 const { can } = useAbility();
 
 const page = usePage();
+const trashCount = computed(() => page.props.trashCount ?? 0);
 
 const drawerOpen = ref(typeof window !== 'undefined' ? localStorage.getItem('sidebar_open') !== 'false' : true);
 
@@ -173,6 +178,7 @@ const navItems = [
   { href: '/final-report',        check: '/final-report',        icon: 'hi-document-text',  label: 'Final Report',          subject: 'Report' },
   { href: '/exports',             check: '/exports',             icon: 'hi-download',       label: 'Export Center',         subject: 'Export' },
   { href: '/institutions',        check: '/institutions',        icon: 'hi-cog',            label: 'Institution Settings',  subject: 'Institution' },
+  { href: '/trash',               check: '/trash',               icon: 'hi-trash',          label: 'Trash',                 subject: 'User' },
   { href: '/users',               check: '/users',               icon: 'hi-user-group',     label: 'Account Management',    subject: 'User' },
 ];
 </script>

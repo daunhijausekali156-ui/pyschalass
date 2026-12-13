@@ -4,6 +4,8 @@ namespace App\Http\Middleware;
 
 use Illuminate\Http\Request;
 use Inertia\Middleware;
+use App\Models\Athlete;
+use App\Enums\UserRole;
 
 class HandleInertiaRequests extends Middleware
 {
@@ -32,6 +34,9 @@ class HandleInertiaRequests extends Middleware
                 'warning' => fn () => $request->session()->get('warning'),
                 'info' => fn () => $request->session()->get('info'),
             ],
+            'trashCount' => fn () => $request->user()?->role === UserRole::Admin->value
+                ? Athlete::onlyTrashed()->count()
+                : 0,
         ]);
     }
 }

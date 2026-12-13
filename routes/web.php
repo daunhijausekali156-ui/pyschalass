@@ -19,6 +19,7 @@ use App\Http\Controllers\FolderController;
 use App\Http\Controllers\ComparisonController;
 use App\Http\Controllers\CameraAssessmentController;
 use App\Http\Controllers\GeneratedReportController;
+use App\Http\Controllers\TrashController;
 use App\Models\SportBranch;
 use App\Models\Athlete;
 use App\Models\Folder;
@@ -130,6 +131,15 @@ Route::middleware(['auth', 'fingerprint'])->group(function () {
         Route::post('users/{user}/reset-password', [UserController::class, 'resetPassword'])->name('users.reset-password');
         Route::post('users/{user}/send-reset-link', [UserController::class, 'sendResetLink'])->name('users.send-reset-link');
         Route::patch('users/{user}/toggle-status', [UserController::class, 'toggleStatus'])->name('users.toggle-status');
+    });
+
+    // Trash — admin only
+    Route::middleware('can:manage-users')->group(function () {
+        Route::get('trash', [TrashController::class, 'index'])->name('trash.index');
+        Route::post('trash/{id}/restore', [TrashController::class, 'restore'])->name('trash.restore');
+        Route::post('trash/restore-all', [TrashController::class, 'restoreAll'])->name('trash.restore-all');
+        Route::delete('trash/{id}', [TrashController::class, 'forceDelete'])->name('trash.force-delete');
+        Route::delete('trash', [TrashController::class, 'emptyTrash'])->name('trash.empty');
     });
 
     // Camera Assessment (physical assessment via camera)
