@@ -237,7 +237,15 @@ class FolderController extends Controller
             $counter++;
         }
 
-        $newFolder = Folder::create(['name' => $newName]);
+        // The name loop and create() are not atomic. Under concurrent requests (MySQL + PHP-FPM)
+        // two threads could pass the existence check for the same name and one insert would hit
+        // the unique constraint. We catch that and retry with an incremented suffix.
+        try {
+            $newFolder = Folder::create(['name' => $newName]);
+        } catch (\Illuminate\Database\UniqueConstraintViolationException $e) {
+            $newName = $folder->name . ' (Copy ' . time() . ')';
+            $newFolder = Folder::create(['name' => $newName]);
+        }
 
         // Attach all athletes from the original folder into the new folder
         $athleteIds = $folder->athletes()->pluck('athletes.id')->toArray();
