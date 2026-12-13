@@ -355,6 +355,7 @@ const userForm = useForm({
   max_devices: 1,
   password: '',
   active_until: null,
+  is_active: true,
 });
 
 function isExpiredUser(u) {
