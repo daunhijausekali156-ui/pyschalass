@@ -274,33 +274,60 @@
               <p class="text-xs text-base-content/40 font-medium">No officer accounts in Account Management</p>
             </div>
 
-            <div v-else class="space-y-1 max-h-52 overflow-y-auto rounded-xl border border-base-200 p-1.5">
-              <label
-                v-for="u in users"
-                :key="u.id"
-                class="flex items-center gap-3 px-3 py-2.5 rounded-lg cursor-pointer transition-all"
-                :class="assignForm.user_ids.includes(Number(u.id))
-                  ? 'bg-primary/10 border border-primary/25 shadow-xs'
-                  : 'hover:bg-base-200 border border-transparent'"
-              >
+            <template v-else>
+              <!-- Search box -->
+              <div class="relative">
                 <input
-                  type="checkbox"
-                  class="checkbox checkbox-primary checkbox-sm shrink-0"
-                  :value="Number(u.id)"
-                  v-model="assignForm.user_ids"
+                  type="text"
+                  v-model="officerSearch"
+                  placeholder="Search officer name or username..."
+                  class="input input-bordered input-sm w-full pl-8 text-xs"
                 />
-                <div class="w-8 h-8 rounded-full bg-base-300 flex items-center justify-center shrink-0 text-xs font-bold text-base-content/60">
-                  {{ u.name.charAt(0).toUpperCase() }}
-                </div>
-                <div class="min-w-0 flex-1">
-                  <p class="text-sm font-semibold truncate leading-tight">{{ u.name }}</p>
-                  <p class="text-[11px] text-base-content/50 truncate">
-                    @{{ u.username }}<span v-if="u.instansi"> · {{ u.instansi }}</span>
-                  </p>
-                </div>
-                <v-icon v-if="assignForm.user_ids.includes(Number(u.id))" name="hi-check-circle" class="w-4 h-4 text-primary shrink-0" />
-              </label>
-            </div>
+                <v-icon name="co-magnifying-glass" class="w-3.5 h-3.5 text-base-content/40 absolute left-2.5 top-2.5" />
+                <button v-if="officerSearch" type="button" @click="officerSearch = ''" class="absolute right-2.5 top-2 text-base-content/40 hover:text-base-content">
+                  <v-icon name="hi-x" class="w-3.5 h-3.5" />
+                </button>
+              </div>
+
+              <!-- No search result -->
+              <div v-if="filteredOfficers.length === 0" class="text-center py-4 text-xs text-base-content/40 italic border border-dashed border-base-200 rounded-xl">
+                No officer matches "{{ officerSearch }}"
+              </div>
+
+              <!-- List -->
+              <div v-else class="space-y-1 max-h-52 overflow-y-auto rounded-xl border border-base-200 p-1.5">
+                <label
+                  v-for="u in filteredOfficers"
+                  :key="u.id"
+                  class="flex items-center gap-3 px-3 py-2.5 rounded-lg cursor-pointer transition-all"
+                  :class="assignForm.user_ids.includes(Number(u.id))
+                    ? 'bg-primary/10 border border-primary/25 shadow-xs'
+                    : 'hover:bg-base-200 border border-transparent'"
+                >
+                  <input
+                    type="checkbox"
+                    class="checkbox checkbox-primary checkbox-sm shrink-0"
+                    :value="Number(u.id)"
+                    v-model="assignForm.user_ids"
+                  />
+                  <div class="w-8 h-8 rounded-full bg-base-300 flex items-center justify-center shrink-0 text-xs font-bold text-base-content/60">
+                    {{ u.name.charAt(0).toUpperCase() }}
+                  </div>
+                  <div class="min-w-0 flex-1">
+                    <p class="text-sm font-semibold truncate leading-tight">{{ u.name }}</p>
+                    <p class="text-[11px] text-base-content/50 truncate">
+                      @{{ u.username }}<span v-if="u.instansi"> · {{ u.instansi }}</span>
+                    </p>
+                  </div>
+                  <v-icon v-if="assignForm.user_ids.includes(Number(u.id))" name="hi-check-circle" class="w-4 h-4 text-primary shrink-0" />
+                </label>
+              </div>
+
+              <!-- Summary: total visible vs total -->
+              <p class="text-[11px] text-base-content/35 px-1">
+                Showing {{ filteredOfficers.length }} of {{ users.length }} officer{{ users.length !== 1 ? 's' : '' }}
+              </p>
+            </template>
 
             <p v-if="assignForm.user_ids.length === 0" class="text-[11px] text-base-content/35 italic px-1">
               No officers selected — saving will clear all existing assignments for this folder.
@@ -378,6 +405,18 @@ const showEditModal = ref(false);
 const editingFolder = ref(null);
 const editForm = useForm({ name: '' });
 
+// Officer search dalam assign modal
+const officerSearch = ref('');
+const filteredOfficers = computed(() => {
+  if (!officerSearch.value) return props.users;
+  const q = officerSearch.value.toLowerCase();
+  return props.users.filter(u =>
+    u.name.toLowerCase().includes(q) ||
+    u.username.toLowerCase().includes(q) ||
+    (u.instansi && u.instansi.toLowerCase().includes(q))
+  );
+});
+
 function openEditModal(folder) {
   editingFolder.value = folder;
   editForm.name = folder.name;
@@ -431,8 +470,8 @@ function generateFolderPdf() {
 
 function openAssignModal(folder) {
   selectedFolder.value = folder;
-  // assigned_users now includes id, name, username from eager load
-  assignForm.user_ids = (folder.assigned_users || []).map(u => u.id);
+  assignForm.user_ids = (folder.assigned_users || []).map(u => Number(u.id));
+  officerSearch.value = '';
   showAssignModal.value = true;
 }
 
