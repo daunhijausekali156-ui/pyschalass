@@ -61,15 +61,39 @@
               </div>
             </div>
 
-            <div class="pt-2 border-t border-base-200 flex items-center justify-between text-xs flex-wrap gap-2">
-              <span class="text-base-content/70 font-semibold">
-                <span class="font-bold text-base-content">{{ folder.athletes_count || 0 }}</span>
-                <span> / </span>
-                <span class="font-bold" :class="folder.max_athletes ? 'text-base-content' : 'text-base-content/40'">
-                  {{ folder.max_athletes || 'Unlimited' }}
+            <div class="pt-2 border-t border-base-200 flex flex-col gap-1.5 text-xs w-full">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-base-content/70 font-semibold">
+                  <span class="font-bold text-base-content">{{ folder.athletes_count || 0 }}</span>
+                  <span> / </span>
+                  <span class="font-bold" :class="folder.max_athletes ? 'text-warning' : 'text-success'">
+                    {{ folder.max_athletes || 'Unlimited' }}
+                  </span>
+                  <span class="ml-1">Athletes</span>
                 </span>
-                Athletes
-              </span>
+                <span v-if="!folder.max_athletes" class="badge badge-success badge-sm gap-1 font-bold">
+                  <span class="text-[0.85em]">∞</span>
+                  Unlimited
+                </span>
+                <span v-else class="badge badge-sm font-bold"
+                  :class="{
+                    'badge-error': (folder.athletes_count / folder.max_athletes) >= 0.9,
+                    'badge-warning': (folder.athletes_count / folder.max_athletes) >= 0.6 && (folder.athletes_count / folder.max_athletes) < 0.9,
+                    'badge-info': (folder.athletes_count / folder.max_athletes) < 0.6
+                  }">
+                  Limited
+                </span>
+              </div>
+              <div v-if="folder.max_athletes" class="w-full bg-base-200 rounded-full h-1.5 overflow-hidden">
+                <div class="h-1.5 rounded-full transition-all duration-500"
+                  :class="{
+                    'bg-error': (folder.athletes_count / folder.max_athletes) >= 0.9,
+                    'bg-warning': (folder.athletes_count / folder.max_athletes) >= 0.6 && (folder.athletes_count / folder.max_athletes) < 0.9,
+                    'bg-info': (folder.athletes_count / folder.max_athletes) < 0.6
+                  }"
+                  :style="{ width: Math.min((folder.athletes_count / folder.max_athletes) * 100, 100) + '%' }">
+                </div>
+              </div>
 
               <div class="flex items-center gap-1.5 flex-wrap">
                 <Link :href="'/folders/' + folder.id" class="btn btn-primary btn-outline btn-xs gap-1">
