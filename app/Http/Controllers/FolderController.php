@@ -48,7 +48,6 @@ class FolderController extends Controller
             'filters'      => $request->only(['search']),
             'institutions' => Institution::select(['id', 'name'])->orderBy('name')->get(),
             'users'        => \App\Models\User::where('role', UserRole::Officer->value)
-                                 ->where('is_active', true)
                                  ->select(['id', 'name', 'username', 'instansi'])
                                  ->orderBy('name')
                                  ->get(),
