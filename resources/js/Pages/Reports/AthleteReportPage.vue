@@ -149,17 +149,17 @@
     </div>
 
     <!-- Legend and Section Header -->
-    <div class="flex justify-between items-center gap-1 mt-1">
+    <div class="flex justify-between items-start gap-2 mt-1 flex-wrap">
       <div class="rpt-sec-title m-0 whitespace-nowrap">TEST INDICATORS PERFORMANCE</div>
-      <div class="legend flex items-center gap-1.5 flex-nowrap text-[6.5px] whitespace-nowrap">
-        <b>Legend:</b>
-        <span class="inline-flex items-center gap-0.5 text-[#06A77D] font-extrabold"><v-icon name="hi-minus" class="w-2 h-2 shrink-0" /> ≥85% Excellent</span>
-        <span class="inline-flex items-center gap-0.5 text-[#5B8DEF] font-extrabold"><v-icon name="hi-minus" class="w-2 h-2 shrink-0" /> 70–84% Good</span>
-        <span class="inline-flex items-center gap-0.5 text-[#F4A100] font-extrabold"><v-icon name="hi-minus" class="w-2 h-2 shrink-0" /> 55–69% Fair</span>
-        <span class="inline-flex items-center gap-0.5 text-[#E63946] font-extrabold"><v-icon name="hi-minus" class="w-2 h-2 shrink-0" /> &lt;55% Needs Imp.</span>
-        <span class="inline-flex items-center gap-0.5 text-[#06A77D] font-extrabold"><v-icon name="hi-arrow-up" class="w-2 h-2 shrink-0" /> Up</span>
-        <span class="inline-flex items-center gap-0.5 text-[#E63946] font-extrabold"><v-icon name="hi-arrow-down" class="w-2 h-2 shrink-0" /> Down</span>
-        <span class="inline-flex items-center gap-0.5 text-[#68758A] font-extrabold"><v-icon name="hi-minus" class="w-2 h-2 shrink-0" /> Same</span>
+      <div class="legend flex items-center gap-x-2 gap-y-0.5 flex-wrap text-[6px] max-w-[55%] justify-end">
+        <b class="whitespace-nowrap">Legend:</b>
+        <span class="inline-flex items-center gap-0.5 text-[#06A77D] font-extrabold whitespace-nowrap"><v-icon name="hi-minus" class="w-2 h-2 shrink-0" /> ≥85% Excellent</span>
+        <span class="inline-flex items-center gap-0.5 text-[#5B8DEF] font-extrabold whitespace-nowrap"><v-icon name="hi-minus" class="w-2 h-2 shrink-0" /> 70–84% Good</span>
+        <span class="inline-flex items-center gap-0.5 text-[#F4A100] font-extrabold whitespace-nowrap"><v-icon name="hi-minus" class="w-2 h-2 shrink-0" /> 55–69% Fair</span>
+        <span class="inline-flex items-center gap-0.5 text-[#E63946] font-extrabold whitespace-nowrap"><v-icon name="hi-minus" class="w-2 h-2 shrink-0" /> &lt;55% Needs Imp.</span>
+        <span class="inline-flex items-center gap-0.5 text-[#06A77D] font-extrabold whitespace-nowrap"><v-icon name="hi-arrow-up" class="w-2 h-2 shrink-0" /> Up</span>
+        <span class="inline-flex items-center gap-0.5 text-[#E63946] font-extrabold whitespace-nowrap"><v-icon name="hi-arrow-down" class="w-2 h-2 shrink-0" /> Down</span>
+        <span class="inline-flex items-center gap-0.5 text-[#68758A] font-extrabold whitespace-nowrap"><v-icon name="hi-minus" class="w-2 h-2 shrink-0" /> Same</span>
       </div>
     </div>
 
