@@ -207,10 +207,10 @@
               :style="{ color: getScoreColor(data.session_scores[session.id]?.indicators[indicator.id]?.score) }"
             >
               <div style="display:flex; align-items:center; justify-content:center; gap:4px; line-height:1;">
-                <span v-if="data.session_scores[session.id]?.indicators[indicator.id]?.score !== null" style="display:inline-block; width:32px; height:6px; background:#EDF1F6; border-radius:9999px; overflow:hidden; flex-shrink:0; vertical-align:middle;">
+                <span style="display:inline-block; width:32px; height:6px; background:#EDF1F6; border-radius:9999px; overflow:hidden; flex-shrink:0; vertical-align:middle;">
                   <span
                     style="display:block; height:100%; border-radius:9999px;"
-                    :style="{ width: Math.min(Math.max(data.session_scores[session.id]?.indicators[indicator.id]?.score, 0), 100) + '%', backgroundColor: getScoreColor(data.session_scores[session.id]?.indicators[indicator.id]?.score) }"
+                    :style="{ width: data.session_scores[session.id]?.indicators[indicator.id]?.score !== null ? Math.min(Math.max(data.session_scores[session.id]?.indicators[indicator.id]?.score, 0), 100) + '%' : '0%', backgroundColor: getScoreColor(data.session_scores[session.id]?.indicators[indicator.id]?.score) }"
                   ></span>
                 </span>
                 <span style="vertical-align:middle; line-height:1;">{{ formatPct(data.session_scores[session.id]?.indicators[indicator.id]?.score) }}</span>
@@ -220,11 +220,10 @@
             <td v-if="si > 0" class="session-col-divider">
               <div style="display:flex; align-items:center; justify-content:center; gap:4px; line-height:1;">
                 <span
-                  v-if="data.session_scores[session.id]?.indicators[indicator.id]?.score !== null && !getProgress(si, indicator.id, data.session_scores[session.id]?.indicators[indicator.id]?.score).same"
                   style="display:inline-block; width:32px; height:6px; background:#EDF1F6; border-radius:9999px; overflow:hidden; flex-shrink:0; vertical-align:middle;">
                   <span
                     style="display:block; height:100%; border-radius:9999px;"
-                    :style="{ width: Math.min(Math.max(data.session_scores[session.id]?.indicators[indicator.id]?.score, 0), 100) + '%', backgroundColor: getProgress(si, indicator.id, data.session_scores[session.id]?.indicators[indicator.id]?.score).color }"
+                    :style="{ width: (!getProgress(si, indicator.id, data.session_scores[session.id]?.indicators[indicator.id]?.score).same && data.session_scores[session.id]?.indicators[indicator.id]?.score !== null) ? Math.min(Math.max(data.session_scores[session.id]?.indicators[indicator.id]?.score, 0), 100) + '%' : '0%', backgroundColor: getProgress(si, indicator.id, data.session_scores[session.id]?.indicators[indicator.id]?.score).color }"
                   ></span>
                 </span>
                 <span 
