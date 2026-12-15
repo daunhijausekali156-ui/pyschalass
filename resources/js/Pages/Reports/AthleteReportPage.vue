@@ -149,9 +149,9 @@
     </div>
 
     <!-- Legend and Section Header -->
-    <div class="flex justify-between items-start gap-2 mt-1 flex-wrap">
+    <div class="mt-1">
       <div class="rpt-sec-title m-0 whitespace-nowrap">TEST INDICATORS PERFORMANCE</div>
-      <div class="legend flex items-center gap-x-1.5 gap-y-0.5 flex-wrap text-[5.5px] justify-end" style="max-width: 58%">
+      <div class="legend flex items-center gap-x-2 gap-y-0.5 flex-wrap text-[6px] mt-0.5">
         <b class="whitespace-nowrap">Legend:</b>
         <span class="inline-flex items-center gap-0.5 text-[#06A77D] font-extrabold whitespace-nowrap"><v-icon name="hi-minus" class="w-2 h-2 shrink-0" /> ≥85% Excellent</span>
         <span class="inline-flex items-center gap-0.5 text-[#5B8DEF] font-extrabold whitespace-nowrap"><v-icon name="hi-minus" class="w-2 h-2 shrink-0" /> 70–84% Good</span>
