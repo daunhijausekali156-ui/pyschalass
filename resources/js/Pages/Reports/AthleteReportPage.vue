@@ -206,29 +206,29 @@
               :class="[{ 'session-col-divider': si === 0 }, 'font-extrabold']"
               :style="{ color: getScoreColor(data.session_scores[session.id]?.indicators[indicator.id]?.score) }"
             >
-              <div class="flex items-center justify-center gap-1.5">
-                <div v-if="data.session_scores[session.id]?.indicators[indicator.id]?.score !== null" class="w-8 h-2 bg-slate-100 rounded-full overflow-hidden border border-slate-200/60 shrink-0">
-                  <div 
-                    class="h-full rounded-full transition-all" 
+              <div style="display:flex; align-items:center; justify-content:center; gap:4px; line-height:1;">
+                <span v-if="data.session_scores[session.id]?.indicators[indicator.id]?.score !== null" style="display:inline-block; width:32px; height:6px; background:#EDF1F6; border-radius:9999px; overflow:hidden; flex-shrink:0; vertical-align:middle;">
+                  <span
+                    style="display:block; height:100%; border-radius:9999px;"
                     :style="{ width: Math.min(Math.max(data.session_scores[session.id]?.indicators[indicator.id]?.score, 0), 100) + '%', backgroundColor: getScoreColor(data.session_scores[session.id]?.indicators[indicator.id]?.score) }"
-                  ></div>
-                </div>
-                <span>{{ formatPct(data.session_scores[session.id]?.indicators[indicator.id]?.score) }}</span>
+                  ></span>
+                </span>
+                <span style="vertical-align:middle; line-height:1;">{{ formatPct(data.session_scores[session.id]?.indicators[indicator.id]?.score) }}</span>
               </div>
             </td>
             <!-- Progress relative to previous session -->
             <td v-if="si > 0" class="session-col-divider">
-              <div class="flex items-center justify-center gap-1">
-                <div
+              <div style="display:flex; align-items:center; justify-content:center; gap:4px; line-height:1;">
+                <span
                   v-if="data.session_scores[session.id]?.indicators[indicator.id]?.score !== null && !getProgress(si, indicator.id, data.session_scores[session.id]?.indicators[indicator.id]?.score).same"
-                  class="w-8 h-2 bg-slate-100 rounded-full overflow-hidden border border-slate-200/60 shrink-0 self-center">
-                  <div 
-                    class="h-full rounded-full transition-all" 
+                  style="display:inline-block; width:32px; height:6px; background:#EDF1F6; border-radius:9999px; overflow:hidden; flex-shrink:0; vertical-align:middle;">
+                  <span
+                    style="display:block; height:100%; border-radius:9999px;"
                     :style="{ width: Math.min(Math.max(data.session_scores[session.id]?.indicators[indicator.id]?.score, 0), 100) + '%', backgroundColor: getProgress(si, indicator.id, data.session_scores[session.id]?.indicators[indicator.id]?.score).color }"
-                  ></div>
-                </div>
+                  ></span>
+                </span>
                 <span 
-                  class="font-bold text-[7.5px] inline-flex items-center leading-none gap-0.5"
+                  style="display:inline-flex; align-items:center; gap:2px; line-height:1; vertical-align:middle; font-weight:700; font-size:7.5px;"
                   :style="{ color: getProgress(si, indicator.id, data.session_scores[session.id]?.indicators[indicator.id]?.score).color }"
                 >
                   <v-icon v-if="getProgress(si, indicator.id, data.session_scores[session.id]?.indicators[indicator.id]?.score).icon" :name="getProgress(si, indicator.id, data.session_scores[session.id]?.indicators[indicator.id]?.score).icon" class="w-2.5 h-2.5 shrink-0" />
