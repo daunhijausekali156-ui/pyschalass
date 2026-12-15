@@ -221,14 +221,14 @@
               <div class="flex items-center justify-center gap-1">
                 <div
                   v-if="data.session_scores[session.id]?.indicators[indicator.id]?.score !== null && !getProgress(si, indicator.id, data.session_scores[session.id]?.indicators[indicator.id]?.score).same"
-                  class="w-8 h-2 bg-slate-100 rounded-full overflow-hidden border border-slate-200/60 shrink-0">
+                  class="w-8 h-2 bg-slate-100 rounded-full overflow-hidden border border-slate-200/60 shrink-0 self-center">
                   <div 
                     class="h-full rounded-full transition-all" 
                     :style="{ width: Math.min(Math.max(data.session_scores[session.id]?.indicators[indicator.id]?.score, 0), 100) + '%', backgroundColor: getProgress(si, indicator.id, data.session_scores[session.id]?.indicators[indicator.id]?.score).color }"
                   ></div>
                 </div>
                 <span 
-                  class="font-bold text-[7.5px] inline-flex items-center justify-center gap-0.5"
+                  class="font-bold text-[7.5px] inline-flex items-center leading-none gap-0.5"
                   :style="{ color: getProgress(si, indicator.id, data.session_scores[session.id]?.indicators[indicator.id]?.score).color }"
                 >
                   <v-icon v-if="getProgress(si, indicator.id, data.session_scores[session.id]?.indicators[indicator.id]?.score).icon" :name="getProgress(si, indicator.id, data.session_scores[session.id]?.indicators[indicator.id]?.score).icon" class="w-2.5 h-2.5 shrink-0" />
