@@ -69,6 +69,9 @@ class ReportService
     {
         $cacheKey = 'report_ind_' . $athlete->id . '_f_' . ($folder ? $folder->id : 'all');
 
+        // Always bust cache to ensure fresh data
+        self::getCacheStore()->forget($cacheKey);
+
         $data = self::getCacheStore()->remember($cacheKey, 3600, function () use ($athlete, $folder) {
             return $this->computeIndividualReportData($athlete, $folder)->toArray();
         });
