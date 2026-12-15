@@ -230,7 +230,7 @@
                           :style="{ width: data.session_scores[session.id]?.indicators[indicator.id]?.score !== null ? Math.min(Math.max(data.session_scores[session.id]?.indicators[indicator.id]?.score, 0), 100) + '%' : '0%', backgroundColor: getScoreColor(data.session_scores[session.id]?.indicators[indicator.id]?.score) }"
                         ></span>
                       </span>
-                      <span style="vertical-align:middle;">{{ formatPct(data.session_scores[session.id]?.indicators[indicator.id]?.score) }}</span>
+                      <span style="vertical-align:middle; display:inline-block; width:36px; text-align:left;">{{ formatPct(data.session_scores[session.id]?.indicators[indicator.id]?.score) }}</span>
                     </div>
                   </td>
                   <!-- Progress relative to previous session -->
@@ -243,7 +243,7 @@
                         ></span>
                       </span>
                       <span 
-                        style="display:inline-flex; align-items:center; gap:2px; line-height:1; vertical-align:middle; font-weight:700; font-size:7.5px;"
+                        style="display:inline-flex; align-items:center; gap:2px; line-height:1; vertical-align:middle; font-weight:700; font-size:7.5px; width:40px;"
                         :style="{ color: getProgress(si, indicator.id, data.session_scores[session.id]?.indicators[indicator.id]?.score).color }"
                       >
                         <v-icon v-if="getProgress(si, indicator.id, data.session_scores[session.id]?.indicators[indicator.id]?.score).icon" :name="getProgress(si, indicator.id, data.session_scores[session.id]?.indicators[indicator.id]?.score).icon" class="w-2.5 h-2.5 shrink-0" />
