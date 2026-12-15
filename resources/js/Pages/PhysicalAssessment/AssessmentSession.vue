@@ -43,7 +43,7 @@
         </div>
 
         <!-- Main layout: Camera (left) + Controls (right) -->
-        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 assessment-landscape-grid">
 
             <!-- Camera area (2/3 width) -->
             <div class="lg:col-span-2">
@@ -60,7 +60,7 @@
                         <template #overlay>
                             <PoseDetector
                                 :video-element="activeVideoElement"
-                                :active="sessionState === 'assessing' && !isCountingDown"
+                                :active="cameraActive"
                                 :skeleton-valid="poseSkeletonValid"
                                 @pose-status="onPoseStatus"
                                 @pose-update="onPoseUpdate"
@@ -194,7 +194,7 @@
             </div>
 
             <!-- Right panel: Info & Status -->
-            <div class="flex flex-col gap-4">
+            <div class="flex flex-col gap-4 assessment-landscape-right">
 
                 <!-- Athlete info card -->
                 <div class="card bg-base-100 border border-base-300 p-4">
@@ -490,6 +490,13 @@
 
                     <!-- Squat Jump -->
                     <template v-else-if="isSquatJumpTest">
+                        <!-- Side-view instruction for Squat Jump -->
+                        <div class="mb-3 p-2.5 rounded-lg bg-yellow-500/10 border border-yellow-500/20 flex items-start gap-2">
+                            <span class="text-sm flex-shrink-0">📐</span>
+                            <p class="text-xs text-yellow-300 leading-relaxed">
+                                Berdiri <strong>menyamping</strong> (dari sisi) agar gerakan squat-lompat dapat terdeteksi dengan baik.
+                            </p>
+                        </div>
                         <div class="flex items-center justify-between mb-4">
                             <span class="text-xs text-slate-500">Repetisi</span>
                             <span class="text-3xl font-black text-white font-mono leading-none">{{ squatJumpCount }}</span>
@@ -1553,7 +1560,17 @@ function onPoseUpdate({ landmarks, detectedCount, totalTarget, visibility }) {
         if (squatJumpCount.value > prevCount) playRepSuccess();
     }
     if (isSitAndReachTest.value && sessionState.value === 'assessing') {
+        const wasReaching = sitReachIsReaching.value;
+        const prevBestCm  = sitReachBestCm.value;
         processSitAndReachFrame({ landmarks, validationStatus: validationStatus.value });
+        // Play klakson when reach starts
+        if (!wasReaching && sitReachIsReaching.value) {
+            playKlakson();
+        }
+        // Play success sound when a new best reach is recorded
+        if (sitReachBestCm.value !== prevBestCm && sitReachBestCm.value > prevBestCm) {
+            playRepSuccess();
+        }
     }
 }
 
@@ -1728,5 +1745,18 @@ function formatDuration(sec) {
 .countdown-fade-enter-from, .countdown-fade-leave-to {
     opacity: 0;
     transform: scale(0.9);
+}
+
+/* Allow landscape on mobile — make camera + controls stack horizontally */
+@media (orientation: landscape) and (max-height: 500px) {
+    .assessment-landscape-grid {
+        display: grid !important;
+        grid-template-columns: 1fr 1fr !important;
+        gap: 0.75rem !important;
+    }
+    .assessment-landscape-right {
+        overflow-y: auto;
+        max-height: 100vh;
+    }
 }
 </style>

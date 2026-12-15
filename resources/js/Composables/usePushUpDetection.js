@@ -1219,7 +1219,7 @@ export function usePushUpDetection(config = {}) {
         let _pipelineBlock = '—';
         let _repIncremented = false;
 
-        if (phase === PUSHUP_PHASE.READY || phase === PUSHUP_PHASE.UP) {
+        if (phase === PUSHUP_PHASE.READY) {
             // ── Menunggu gerakan turun ──────────────────────────────────────
             if (currentElbow > 0 && currentElbow <= cfg.DOWN_ELBOW_ANGLE) {
                 // Mulai atau lanjutkan akumulasi DOWN
@@ -1264,9 +1264,36 @@ export function usePushUpDetection(config = {}) {
                 const elapsed = now - upStartTime;
 
                 if (elapsed >= cfg.UP_STABLE_DURATION_MS) {
-                    // Konfirmasi: fase UP → hitung repetisi
+                    // Konfirmasi: fase UP — transisi tanpa menghitung rep
                     currentPhase.value = PUSHUP_PHASE.UP;
                     upStartTime        = null;
+                    feedback.value     = 'Bagus! Turunkan kembali';
+                    isValidRep.value   = false;
+                } else {
+                    const pct = Math.round((elapsed / cfg.UP_STABLE_DURATION_MS) * 100);
+                    feedback.value = `Angkat tubuh lebih tinggi... (${pct}%)`;
+                    _pipelineBlock = `UP akumulasi: ${Math.round(elapsed)}ms/${cfg.UP_STABLE_DURATION_MS}ms`;
+                }
+            } else {
+                upStartTime    = null;
+                feedback.value = 'Angkat tubuh kembali ke posisi awal';
+                _pipelineBlock = `Elbow ${currentElbow}° belum >= ${cfg.UP_ELBOW_ANGLE}° (UP zone)`;
+            }
+
+        } else if (phase === PUSHUP_PHASE.UP) {
+            // ── Sudah di atas, menunggu kembali turun — ini tempat rep dihitung
+            if (currentElbow > 0 && currentElbow <= cfg.DOWN_ELBOW_ANGLE) {
+                if (downStartTime === null) {
+                    downStartTime = now;
+                }
+                upStartTime = null;
+
+                const elapsed = now - downStartTime;
+
+                if (elapsed >= cfg.DOWN_STABLE_DURATION_MS) {
+                    // Konfirmasi: kembali ke fase DOWN → hitung repetisi
+                    currentPhase.value = PUSHUP_PHASE.DOWN;
+                    downStartTime      = null;
 
                     if (!repBlockedByForm) {
                         repetitionCount.value++;
@@ -1280,15 +1307,14 @@ export function usePushUpDetection(config = {}) {
                         _pipelineBlock   = 'repBlockedByForm=true (BAD_FORM sebelumnya)';
                     }
                 } else {
-                    const pct = Math.round((elapsed / cfg.UP_STABLE_DURATION_MS) * 100);
-                    feedback.value = `Hampir! Angkat lebih tinggi... (${pct}%)`;
-                    _pipelineBlock = `UP akumulasi: ${Math.round(elapsed)}ms/${cfg.UP_STABLE_DURATION_MS}ms`;
+                    const pct = Math.round((elapsed / cfg.DOWN_STABLE_DURATION_MS) * 100);
+                    feedback.value = `Turunkan lebih rendah... (${pct}%)`;
+                    _pipelineBlock = `DOWN akumulasi: ${Math.round(elapsed)}ms/${cfg.DOWN_STABLE_DURATION_MS}ms`;
                 }
             } else {
-                // Belum kembali ke atas → reset akumulasi UP
-                upStartTime    = null;
-                feedback.value = 'Angkat tubuh kembali ke posisi awal';
-                _pipelineBlock = `Elbow ${currentElbow}° belum >= ${cfg.UP_ELBOW_ANGLE}° (UP zone)`;
+                downStartTime  = null;
+                feedback.value = 'Turunkan tubuh kembali ke bawah';
+                _pipelineBlock = `Elbow ${currentElbow}° belum <= ${cfg.DOWN_ELBOW_ANGLE}° (DOWN zone)`;
             }
         }
 

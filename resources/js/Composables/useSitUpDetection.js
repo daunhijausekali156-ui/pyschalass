@@ -46,7 +46,7 @@ export const SITUP_CONFIG = {
      * shoulder→hip→knee ≥ nilai ini → akumulasi FLAT dimulai → rep dihitung.
      * Nilai 140°: tubuh hampir lurus. Range realistis: 130–160°.
      */
-    FLAT_HIP_ANGLE: 140,
+    FLAT_HIP_ANGLE: 150,
 
     /**
      * Durasi minimum (ms) di zona SIT sebelum transisi dikonfirmasi.

@@ -896,7 +896,11 @@ export function useElbowPlankDetection(config = {}) {
 
     const holdDurationFormatted = computed(() => {
         const d = holdDuration.value;
-        return d <= 0 ? '0.0s' : `${d.toFixed(1)}s`;
+        if (d <= 0) return '00:00';
+        const totalSec = Math.floor(d);
+        const mm = Math.floor(totalSec / 60).toString().padStart(2, '0');
+        const ss = (totalSec % 60).toString().padStart(2, '0');
+        return `${mm}:${ss}`;
     });
 
     return {

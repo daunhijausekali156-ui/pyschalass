@@ -143,10 +143,11 @@ export const SQUATJUMP_CONFIG = {
 // ─────────────────────────────────────────────────────────────────────────────
 
 export const SQUATJUMP_PHASE = {
-    READY:    'READY',    // berdiri, menunggu mulai squat
-    SQUAT:    'SQUAT',    // squat terkonfirmasi, menunggu lompat
-    JUMP:     'JUMP',     // fase naik / melayang, menunggu landing
-    LANDING:  'LANDING',  // turun kembali, menunggu stabilisasi
+    READY:        'READY',        // berdiri, menunggu mulai squat
+    SQUAT:        'SQUAT',        // squat terkonfirmasi, menunggu lompat
+    JUMP:         'JUMP',         // lompat terdeteksi, menunggu landing
+    LANDING:      'LANDING',      // landing terdeteksi, stabilisasi
+    SQUAT_RETURN: 'SQUAT_RETURN', // setelah landing, menunggu squat lagi untuk hitung rep
 };
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -794,16 +795,12 @@ export function useSquatJumpDetection(config = {}) {
                 if (SQUATJUMP_DEBUG) _cumul.landingFrames++;
 
                 if (elapsed >= cfg.LANDING_STABLE_MS) {
-                    // Landing terkonfirmasi → REP++
-                    currentPhase.value   = SQUATJUMP_PHASE.READY;
+                    // Landing terkonfirmasi → tunggu squat lagi untuk hitung rep
+                    currentPhase.value   = SQUATJUMP_PHASE.SQUAT_RETURN;
                     landingStartTime     = null;
                     squatStartTime       = null;
-                    jumpStartTime        = null;
-                    hipYAtSquatConfirm   = null;
-                    repetitionCount.value++;
-                    isValidRep.value     = true;
-                    feedback.value       = `Bagus! ${repetitionCount.value} repetisi`;
-                    _repIncremented      = true;
+                    feedback.value       = 'Squat lagi untuk hitung repetisi!';
+                    isValidRep.value     = false;
                 } else {
                     const pct = Math.round((elapsed / cfg.LANDING_STABLE_MS) * 100);
                     feedback.value = `Mendarat stabil... (${pct}%)`;
@@ -816,6 +813,33 @@ export function useSquatJumpDetection(config = {}) {
                 currentPhase.value = SQUATJUMP_PHASE.JUMP;
                 feedback.value     = 'Stabilkan pendaratan...';
                 _pipelineBlock     = `Landing tidak stabil (knee: ${currentKnee}°), kembali ke JUMP`;
+            }
+
+        } else if (phase === SQUATJUMP_PHASE.SQUAT_RETURN) {
+            // ── Setelah landing — menunggu squat kembali untuk menghitung rep ──
+            if (inSquatZone) {
+                if (squatStartTime === null) squatStartTime = now;
+                const elapsed = now - squatStartTime;
+
+                if (elapsed >= cfg.SQUAT_STABLE_MS) {
+                    // Squat dikonfirmasi — hitung rep dan kembali ke fase SQUAT
+                    currentPhase.value   = SQUATJUMP_PHASE.SQUAT;
+                    squatStartTime       = null;
+                    hipYAtSquatConfirm   = hipY;
+                    jumpStartTime        = null;
+                    repetitionCount.value++;
+                    isValidRep.value     = true;
+                    feedback.value       = `Bagus! ${repetitionCount.value} repetisi — lompat lagi!`;
+                    _repIncremented      = true;
+                } else {
+                    const pct = Math.round((elapsed / cfg.SQUAT_STABLE_MS) * 100);
+                    feedback.value = `Squat dalam... (${pct}%)`;
+                    _pipelineBlock = `SQUAT_RETURN akumulasi: ${Math.round(elapsed)}ms/${cfg.SQUAT_STABLE_MS}ms`;
+                }
+            } else {
+                squatStartTime = null;
+                feedback.value = 'Squat kembali untuk hitung repetisi!';
+                _pipelineBlock = `Knee ${currentKnee}° belum <= ${cfg.SQUAT_ANGLE}° (SQUAT zone)`;
             }
         }
 
@@ -938,17 +962,19 @@ export function useSquatJumpDetection(config = {}) {
     // ── Computed UI helpers ───────────────────────────────────────────────────
 
     const phaseLabel = computed(() => ({
-        [SQUATJUMP_PHASE.READY]:   'READY',
-        [SQUATJUMP_PHASE.SQUAT]:   'SQUAT ↓',
-        [SQUATJUMP_PHASE.JUMP]:    'JUMP ↑',
-        [SQUATJUMP_PHASE.LANDING]: 'LANDING ↓',
+        [SQUATJUMP_PHASE.READY]:        'READY',
+        [SQUATJUMP_PHASE.SQUAT]:        'SQUAT ↓',
+        [SQUATJUMP_PHASE.JUMP]:         'JUMP ↑',
+        [SQUATJUMP_PHASE.LANDING]:      'LANDING ↓',
+        [SQUATJUMP_PHASE.SQUAT_RETURN]: 'SQUAT LAGI ↓',
     }[currentPhase.value] ?? '—'));
 
     const phaseColor = computed(() => ({
-        [SQUATJUMP_PHASE.READY]:   'text-slate-400',
-        [SQUATJUMP_PHASE.SQUAT]:   'text-orange-400',
-        [SQUATJUMP_PHASE.JUMP]:    'text-emerald-400',
-        [SQUATJUMP_PHASE.LANDING]: 'text-cyan-400',
+        [SQUATJUMP_PHASE.READY]:        'text-slate-400',
+        [SQUATJUMP_PHASE.SQUAT]:        'text-orange-400',
+        [SQUATJUMP_PHASE.JUMP]:         'text-emerald-400',
+        [SQUATJUMP_PHASE.LANDING]:      'text-cyan-400',
+        [SQUATJUMP_PHASE.SQUAT_RETURN]: 'text-yellow-400',
     }[currentPhase.value] ?? 'text-slate-400'));
 
     return {

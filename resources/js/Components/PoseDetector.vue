@@ -42,8 +42,8 @@ import { drawConnectors, drawLandmarks } from '@mediapipe/drawing_utils';
 // CONFIG (tidak berubah dari Tahap 8A)
 // ─────────────────────────────────────────────────────────────────────────────
 const PERF_CONFIG = {
-    INFERENCE_WIDTH:          640,
-    INFERENCE_HEIGHT:         360,
+    INFERENCE_WIDTH:          480,
+    INFERENCE_HEIGHT:         270,
     MODEL_COMPLEXITY:         0,
     MIN_DETECTION_CONFIDENCE: 0.5,
     MIN_TRACKING_CONFIDENCE:  0.4,
@@ -68,6 +68,11 @@ let animFrameId       = null;
 let isRunning         = false;
 let isInferenceActive = false;
 let lastStatus        = null;
+
+// Person-lock state
+let lockedCenterX    = null;
+let lockedCenterY    = null;
+const LOCK_THRESHOLD = 0.25;
 
 // Canvas dimensions cache
 let canvasCachedW = 0;
@@ -228,9 +233,18 @@ function getOffscreenCanvas() {
     return { canvas: offscreenCanvas, ctx: offscreenCtx };
 }
 
+// ─── Person Lock Helper ───────────────────────────────────────────────────────
+function getPoseCenter(landmarks) {
+    const pts = [11, 12, 23, 24].map(i => landmarks[i]).filter(Boolean);
+    if (pts.length === 0) return null;
+    return {
+        x: pts.reduce((s, p) => s + p.x, 0) / pts.length,
+        y: pts.reduce((s, p) => s + p.y, 0) / pts.length,
+    };
+}
+
 // ─── MediaPipe Init ───────────────────────────────────────────────────────────
-function initPose() {
-    if (poseInstance) return;
+function initPose() {    if (poseInstance) return;
 
     poseInstance = new Pose({
         locateFile: (file) => `/mediapipe/pose/${file}`,
@@ -258,6 +272,8 @@ async function destroyPose() {
     offscreenCanvas = null;
     offscreenCtx    = null;
     clearCanvas();
+    lockedCenterX = null;
+    lockedCenterY = null;
     emitStatus('searching');
 }
 
@@ -376,6 +392,26 @@ function onPoseResults(results) {
 
     const landmarks = results.poseLandmarks;
 
+    // ── Person-lock: ignore poses from different people ────────────────────
+    const center = getPoseCenter(landmarks);
+    if (center) {
+        if (lockedCenterX === null) {
+            lockedCenterX = center.x;
+            lockedCenterY = center.y;
+        } else {
+            const dx = Math.abs(center.x - lockedCenterX);
+            const dy = Math.abs(center.y - lockedCenterY);
+            if (dx > LOCK_THRESHOLD || dy > LOCK_THRESHOLD) {
+                emitStatus('lost');
+                emit('pose-update', { landmarks: null, detectedCount: 0, visibility: 0 });
+                emitPerfUpdate();
+                return;
+            }
+            lockedCenterX = lockedCenterX * 0.9 + center.x * 0.1;
+            lockedCenterY = lockedCenterY * 0.9 + center.y * 0.1;
+        }
+    }
+
     // ── T4: Drawing ────────────────────────────────────────────────────────
     const t4Start = performance.now();
 
@@ -455,7 +491,7 @@ function emitStatus(status) {
 
 // ─── Watch ────────────────────────────────────────────────────────────────────
 watch(() => props.active, async (isActive) => {
-    if (isActive) { initPose(); startLoop(); emitStatus('searching'); }
+    if (isActive) { lockedCenterX = null; lockedCenterY = null; initPose(); startLoop(); emitStatus('searching'); }
     else { await destroyPose(); }
 }, { immediate: false });
 
