@@ -110,7 +110,9 @@ class ReportService
                 })
                 ->orderBy('sort_order', 'asc')
                 ->orderBy('id', 'asc')
-                ->get();
+                ->get()
+                ->unique('id')
+                ->values();
         }
         $athletes = collect([$athlete]);
 
