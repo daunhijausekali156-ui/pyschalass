@@ -9,10 +9,15 @@
               <span>Directory Module</span>
             </div>
             <h1 class="text-2xl font-extrabold tracking-tight">Athlete Directory</h1>
-            <p class="text-xs opacity-75">Manage registered athletes, physical evaluation history, and individual reports</p>
+            <p v-if="!filterFolder" class="text-xs opacity-75">Manage registered athletes, physical evaluation history, and individual reports</p>
+            <p v-else class="text-xs opacity-75 flex items-center gap-1.5">
+              <v-icon name="hi-folder" class="w-3.5 h-3.5" />
+              Filtered by folder: <span class="font-bold text-primary">{{ activeFolderName }}</span>
+              <Link href="/athletes" class="ml-1 text-base-content/40 hover:text-base-content underline text-[11px]">Clear filter</Link>
+            </p>
           </div>
           <div class="flex items-center gap-2 flex-wrap">
-            <button v-if="can('delete', 'Athlete')" @click="deleteAllAthletes" class="btn btn-error btn-outline btn-sm gap-2 shadow-xs cursor-pointer">
+            <button v-if="can('delete', 'Athlete') && !filterFolder" @click="deleteAllAthletes" class="btn btn-error btn-outline btn-sm gap-2 shadow-xs cursor-pointer">
               <v-icon name="hi-trash" class="size-[1.2em]" />
               <span>Delete All Data</span>
             </button>
@@ -438,6 +443,12 @@ const searchQuery = ref(props.filters.search || '');
 const filterBranch = ref(props.filters.sport_branch_id || '');
 const filterFolder = ref(props.filters.folder_id || '');
 const filterGender = ref(props.filters.gender || '');
+
+const activeFolderName = computed(() => {
+  if (!filterFolder.value) return '';
+  const folder = props.folders.find(f => String(f.id) === String(filterFolder.value));
+  return folder?.name || 'Unknown Folder';
+});
 
 const initialBranch = props.sportBranches.find(b => b.id == filterBranch.value);
 const branchOptions = ref([

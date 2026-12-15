@@ -305,9 +305,15 @@ class AthleteController extends Controller
         return back()->with('success', 'Athlete restored successfully.');
     }
 
-    public function destroyAll()
+    public function destroyAll(Request $request)
     {
         Gate::authorize('delete-athletes');
+
+        // Safety guard: refuse bulk delete when a folder filter is active
+        if ($request->filled('folder_id')) {
+            abort(403, 'Bulk delete is not allowed when a folder filter is active.');
+        }
+
         $user = auth()->user();
         $isOfficer = $user && $user->role === UserRole::Officer->value;
 
