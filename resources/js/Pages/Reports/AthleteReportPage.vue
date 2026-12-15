@@ -219,7 +219,9 @@
             <!-- Progress relative to previous session -->
             <td v-if="si > 0" class="session-col-divider">
               <div class="flex items-center justify-center gap-1">
-                <div v-if="data.session_scores[session.id]?.indicators[indicator.id]?.score !== null" class="w-8 h-2 bg-slate-100 rounded-full overflow-hidden border border-slate-200/60 shrink-0">
+                <div
+                  v-if="data.session_scores[session.id]?.indicators[indicator.id]?.score !== null && getProgress(si, indicator.id, data.session_scores[session.id]?.indicators[indicator.id]?.score).icon"
+                  class="w-8 h-2 bg-slate-100 rounded-full overflow-hidden border border-slate-200/60 shrink-0">
                   <div 
                     class="h-full rounded-full transition-all" 
                     :style="{ width: Math.min(Math.max(data.session_scores[session.id]?.indicators[indicator.id]?.score, 0), 100) + '%', backgroundColor: getProgress(si, indicator.id, data.session_scores[session.id]?.indicators[indicator.id]?.score).color }"
