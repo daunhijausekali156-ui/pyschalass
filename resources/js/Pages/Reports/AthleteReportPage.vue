@@ -707,7 +707,7 @@ body {
 .rpttable { width: 100%; border-collapse: collapse; font-size: 8px; color: #1e293b; }
 .rpttable th { background: #0B2545; color: #fff; padding: 4px 4px; font-size: 7.5px; text-transform: uppercase; border-right: 1px solid #1E3A8A; }
 .rpttable th:last-child { border-right: none; }
-.rpttable td { padding: 3px 4px; border-bottom: 1px solid #EEF1F5; text-align: center; border-right: 1px solid #EEF1F5; color: #1e293b; height: 20px; }
+.rpttable td { padding: 3px 4px; border-bottom: 1px solid #EEF1F5; text-align: center; border-right: 1px solid #EEF1F5; color: #1e293b; height: 20px; vertical-align: middle; }
 .rpttable td:last-child { border-right: none; }
 .rpttable td:first-child { text-align: left; font-weight: 600; }
 .session-col-divider { border-right: 2px solid #CBD5E1 !important; }
