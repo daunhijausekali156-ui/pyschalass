@@ -116,6 +116,16 @@ class ReportService
                 ->get()
                 ->unique('id')
                 ->values();
+
+            // Only keep indicators that have at least one trial for this athlete
+            $indicatorIdsWithData = Trial::where('athlete_id', $athlete->id)
+                ->distinct()
+                ->pluck('indicator_id')
+                ->unique();
+
+            if ($indicatorIdsWithData->isNotEmpty()) {
+                $indicators = $indicators->filter(fn($ind) => $indicatorIdsWithData->contains($ind->id))->values();
+            }
         }
         $athletes = collect([$athlete]);
 
