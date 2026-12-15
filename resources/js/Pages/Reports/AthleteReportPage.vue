@@ -151,7 +151,7 @@
     <!-- Legend and Section Header -->
     <div class="flex justify-between items-start gap-2 mt-1 flex-wrap">
       <div class="rpt-sec-title m-0 whitespace-nowrap">TEST INDICATORS PERFORMANCE</div>
-      <div class="legend flex items-center gap-x-2 gap-y-0.5 flex-wrap text-[6px] max-w-[55%] justify-end">
+      <div class="legend flex items-center gap-x-1.5 gap-y-0.5 flex-wrap text-[5.5px] justify-end" style="max-width: 58%">
         <b class="whitespace-nowrap">Legend:</b>
         <span class="inline-flex items-center gap-0.5 text-[#06A77D] font-extrabold whitespace-nowrap"><v-icon name="hi-minus" class="w-2 h-2 shrink-0" /> ≥85% Excellent</span>
         <span class="inline-flex items-center gap-0.5 text-[#5B8DEF] font-extrabold whitespace-nowrap"><v-icon name="hi-minus" class="w-2 h-2 shrink-0" /> 70–84% Good</span>
@@ -220,7 +220,7 @@
             <td v-if="si > 0" class="session-col-divider">
               <div class="flex items-center justify-center gap-1">
                 <div
-                  v-if="data.session_scores[session.id]?.indicators[indicator.id]?.score !== null && getProgress(si, indicator.id, data.session_scores[session.id]?.indicators[indicator.id]?.score).icon"
+                  v-if="data.session_scores[session.id]?.indicators[indicator.id]?.score !== null && !getProgress(si, indicator.id, data.session_scores[session.id]?.indicators[indicator.id]?.score).same"
                   class="w-8 h-2 bg-slate-100 rounded-full overflow-hidden border border-slate-200/60 shrink-0">
                   <div 
                     class="h-full rounded-full transition-all" 
@@ -432,9 +432,9 @@ function getProgress(si, indicatorId, score) {
   if (prevScore === null || prevScore === undefined) return { label: '-', icon: '', color: '#94a3b8' };
   
   const delta = Math.round((score - prevScore) * 10) / 10;
-  if (delta > 0) return { label: `+${delta}%`, icon: 'hi-arrow-up', color: '#06A77D' };
-  if (delta < 0) return { label: `${delta}%`, icon: 'hi-arrow-down', color: '#E63946' };
-  return { label: `0.0%`, icon: 'hi-minus', color: '#68758A' };
+  if (delta > 0) return { label: `+${delta}%`, icon: 'hi-arrow-up',   color: '#06A77D', same: false };
+  if (delta < 0) return { label: `${delta}%`,  icon: 'hi-arrow-down', color: '#E63946', same: false };
+  return { label: `— 0.0%`, icon: '', color: '#68758A', same: true };
 }
 
 onMounted(() => {
