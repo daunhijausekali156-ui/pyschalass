@@ -2,7 +2,7 @@
   "id": "FEAT-002",
   "type": "feat",
   "description": "Sporty aesthetic redesign of all 7 Vue pages. No color values may change. DaisyUI theme stays. Only layout, typography, shape, and motion classes change. FEAT-002 is independent of FEAT-001 (different files) but runs after it to keep the codebase clean.",
-  "status": "pending",
+  "status": "completed",
   "steps": [
     "AppLayout.vue — Make the sidebar nav more athletic. Changes: (1) Nav link active state: add tracking-wide uppercase to link text span. (2) Brand area: add tracking-widest uppercase to the subtitle text. (3) Sidebar nav links: change rounded-lg to rounded-md for sharper angles. (4) User initials avatar in navbar: change rounded-lg to rounded to make it squarer. (5) Logout button: add tracking-widest uppercase text-[10px]. (6) Add a 2px left accent bar to the active nav item: insert a 'before:' pseudo or wrap — simpler: add 'border-l-2 border-primary-content pl-2.5' to the active link's class (the active state already has bg-primary text-primary-content). Do NOT change any color classes.",
     "Dashboard.vue — Sporty improvements. Changes: (1) KPI cards: change rounded-2xl to rounded-lg (cards are already there). (2) KPI stat numbers: they already use text-2xl font-black — keep. (3) KPI card labels: they already have uppercase tracking-wider font-extrabold — keep. (4) KPI card hover: they already have hover:-translate-y-1 hover:shadow-md — keep. (5) Section headings: change font-bold to font-extrabold, add tracking-tight uppercase where headings are plain case (e.g. 'Total Athletes per Sport Branch' h3 → add uppercase tracking-widest text-[11px] font-extrabold). (6) Chart section header eyebrow labels (dashboard-eyebrow class): add tracking-widest uppercase. (7) Dashboard hero h1: already font-black tracking-tight — keep. (8) Folder stat mini-cards: already have font-black and color accents — keep. (9) The 'dashboard-lead-summary' primary card: add a 2px top border accent strip (absolute top-0 h-0.5 bg-primary/60) inside the card for visual athleticism. (10) Buttons in hero: they already use btn-primary and btn-outline — keep. Summary: mainly tighten section header typography and ensure no rounded-2xl on chart cards (change to rounded-lg).",
@@ -23,5 +23,5 @@
     "cd 'g:\\Project 21 agus\\psyhicalscore\\psyhicalscore' && npm run build"
   ],
   "blocked_reason": null,
-  "findings": ""
+  "findings": "All 7 pages updated with sporty aesthetic changes (typography, shape, motion). No color classes added or removed. Build verified clean (✓ built in 19.47s). Chunk-size warnings in stderr are pre-existing and unrelated to these changes."
 }

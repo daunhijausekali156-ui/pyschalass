@@ -6,7 +6,7 @@
         <div class="card-body p-6 flex-row items-center justify-between flex-wrap gap-4">
           <div class="space-y-1">
             <div class="badge badge-primary badge-outline text-xs">
-              <span>Branch Management</span>
+              <span class="uppercase tracking-widest font-black">Branch Management</span>
             </div>
             <h1 class="text-2xl font-extrabold tracking-tight">Sport Branches & Test Indicators</h1>
             <p class="text-xs opacity-75">Configure sport branches and their physical evaluation metrics</p>
@@ -43,12 +43,12 @@
           <table class="table table-sm w-full text-xs">
             <thead>
               <tr class="bg-base-200 text-base-content font-bold">
-                <th class="w-16">No</th>
-                <th>Sport Branch Name</th>
-                <th>Description</th>
-                <th class="text-center">Athletes</th>
-                <th class="text-center">Indicators</th>
-                <th class="text-right">Actions</th>
+                <th class="w-16 uppercase tracking-widest text-[10px]">No</th>
+                <th class="uppercase tracking-widest text-[10px]">Sport Branch Name</th>
+                <th class="uppercase tracking-widest text-[10px]">Description</th>
+                <th class="text-center uppercase tracking-widest text-[10px]">Athletes</th>
+                <th class="text-center uppercase tracking-widest text-[10px]">Indicators</th>
+                <th class="text-right uppercase tracking-widest text-[10px]">Actions</th>
               </tr>
             </thead>
             <tbody class="divide-y divide-base-200 font-medium">
@@ -56,41 +56,41 @@
                 <td class="font-bold text-base-content/60">
                   {{ (sportBranches.current_page ? (sportBranches.current_page - 1) * sportBranches.per_page : 0) + idx + 1 }}
                 </td>
-                <td class="font-bold text-base-content text-sm">{{ cabor.name }}</td>
+                <td class="font-bold text-base-content text-sm tracking-tight">{{ cabor.name }}</td>
                 <td class="text-base-content/70 max-w-xs truncate">{{ cabor.description || '-' }}</td>
                 <td class="text-center">
-                  <span class="badge badge-info badge-outline badge-sm font-bold">
+                  <span class="badge badge-info badge-outline badge-sm font-bold tracking-wide">
                     {{ cabor.athletes_count || 0 }} Athletes
                   </span>
                 </td>
                 <td class="text-center">
-                  <span class="badge badge-success badge-outline badge-sm font-bold">
+                  <span class="badge badge-success badge-outline badge-sm font-bold tracking-wide">
                     {{ cabor.indicators_count || cabor.indicators?.length || 0 }} Indicators
                   </span>
                 </td>
                 <td class="text-right">
                   <div class="flex items-center justify-end gap-1.5">
-                    <Link :href="'/sport-branches/' + cabor.id" class="btn btn-outline btn-xs gap-1">
+                    <Link :href="'/sport-branches/' + cabor.id" class="btn btn-outline btn-xs gap-1 hover:scale-105 transition-transform">
                       <v-icon name="hi-adjustments" class="size-[1.2em]" />
                       <span>Indicators</span>
                     </Link>
-                    <button @click="openExportPdfModal(cabor)" class="btn btn-success btn-outline btn-xs gap-1 cursor-pointer" title="Download PDF Report">
+                    <button @click="openExportPdfModal(cabor)" class="btn btn-success btn-outline btn-xs gap-1 cursor-pointer hover:scale-105 transition-transform" title="Download PDF Report">
                       <v-icon name="hi-document-text" class="size-[1.2em]" />
                       <span>PDF</span>
                     </button>
-                    <a :href="'/athletes/export/excel?sport_branch_id=' + cabor.id" class="btn btn-info btn-outline btn-xs gap-1 cursor-pointer" title="Download Excel Report">
+                    <a :href="'/athletes/export/excel?sport_branch_id=' + cabor.id" class="btn btn-info btn-outline btn-xs gap-1 cursor-pointer hover:scale-105 transition-transform" title="Download Excel Report">
                       <v-icon name="hi-download" class="size-[1.2em]" />
                       <span>Excel</span>
                     </a>
-                    <button @click="openEditModal(cabor)" class="btn btn-info btn-outline btn-xs gap-1 cursor-pointer">
+                    <button @click="openEditModal(cabor)" class="btn btn-info btn-outline btn-xs gap-1 cursor-pointer hover:scale-105 transition-transform">
                       <v-icon name="hi-pencil" class="size-[1.2em]" />
                       <span>Edit</span>
                     </button>
-                    <button @click="duplicateCabor(cabor)" class="btn btn-warning btn-outline btn-xs gap-1 cursor-pointer">
+                    <button @click="duplicateCabor(cabor)" class="btn btn-warning btn-outline btn-xs gap-1 cursor-pointer hover:scale-105 transition-transform">
                       <v-icon name="hi-document-duplicate" class="size-[1.2em]" />
                       <span>Duplicate</span>
                     </button>
-                    <button @click="deleteCabor(cabor)" class="btn btn-error btn-outline btn-xs gap-1 cursor-pointer">
+                    <button @click="deleteCabor(cabor)" class="btn btn-error btn-outline btn-xs gap-1 cursor-pointer hover:scale-105 transition-transform">
                       <v-icon name="hi-trash" class="size-[1.2em]" />
                     </button>
                   </div>

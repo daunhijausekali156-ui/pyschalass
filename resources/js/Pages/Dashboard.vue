@@ -10,7 +10,7 @@
         <div class="relative z-10 flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
           <div class="space-y-2 max-w-2xl">
             <p class="dashboard-greeting">Welcome back, {{ dashboardUser }}</p>
-            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 backdrop-blur-md border border-white/15 text-xs font-semibold text-indigo-200">
+            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-md bg-white/10 backdrop-blur-md border border-white/15 text-xs font-semibold text-indigo-200">
               <span class="w-2 h-2 rounded-full bg-cyan-300"></span>
               <span>Performance analytics overview</span>
             </div>
@@ -48,7 +48,7 @@
         <div class="dashboard-lead-chart card bg-base-100 border border-base-200/80 overflow-hidden lg:col-span-8">
           <div class="dashboard-section-heading flex items-center justify-between gap-3 flex-wrap border-b border-base-200/60 bg-base-200/30 px-5 py-4">
             <div>
-              <p class="dashboard-eyebrow">Performance snapshot</p>
+              <p class="dashboard-eyebrow uppercase tracking-widest">Performance snapshot</p>
               <h2 class="text-xl font-bold text-base-content">Average score by sport branch</h2>
             </div>
             <span class="text-xs font-semibold text-base-content/70">Average score · percent</span>
@@ -74,8 +74,9 @@
         </div>
 
         <aside class="dashboard-lead-summary lg:col-span-4 flex flex-col gap-4">
-          <div class="dashboard-summary-primary card p-5">
-            <p class="dashboard-eyebrow">Athlete registry</p>
+          <div class="dashboard-summary-primary card p-5 relative overflow-hidden">
+            <div class="absolute top-0 left-0 right-0 h-0.5 bg-primary/60"></div>
+            <p class="dashboard-eyebrow uppercase tracking-widest">Athlete registry</p>
             <p class="text-sm text-base-content/70">Registered athletes</p>
             <p class="text-4xl font-black tracking-tight text-white">{{ kpi.total_athletes || 0 }}</p>
             <div class="mt-2 flex items-center justify-between border-t border-white/10 pt-3 text-sm">
@@ -84,7 +85,7 @@
             </div>
           </div>
           <div class="dashboard-shortcuts card p-5">
-            <p class="dashboard-eyebrow">Get started</p>
+            <p class="dashboard-eyebrow uppercase tracking-widest">Get started</p>
             <p class="text-sm font-semibold text-base-content">Choose a workflow</p>
             <Link href="/physical-assessment" class="dashboard-shortcut-link">
               <span class="dashboard-shortcut-icon"><v-icon name="bi-laptop" class="w-4 h-4" /></span>
@@ -103,7 +104,7 @@
       <!-- Compact overview metrics -->
       <div class="dashboard-kpis grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4">
         <!-- Card 1: Total Athletes -->
-        <div class="group card bg-base-100 border border-base-200/80 rounded-2xl shadow-xs p-4 hover:-translate-y-1 hover:shadow-md hover:border-emerald-500/40 transition-all duration-200 relative overflow-hidden">
+        <div class="group card bg-base-100 border border-base-200/80 rounded-lg shadow-xs p-4 hover:-translate-y-1 hover:shadow-md hover:border-emerald-500/40 transition-all duration-200 relative overflow-hidden">
           <div class="absolute top-0 left-0 right-0 h-1 bg-emerald-500"></div>
           <div class="flex items-center justify-between gap-2 mb-2">
             <span class="text-xs font-extrabold uppercase tracking-wider text-base-content/70">Total athletes</span>
@@ -116,7 +117,7 @@
         </div>
 
         <!-- Card 2: Male Athletes -->
-        <div class="group card bg-base-100 border border-base-200/80 rounded-2xl shadow-xs p-4 hover:-translate-y-1 hover:shadow-md hover:border-sky-500/40 transition-all duration-200 relative overflow-hidden">
+        <div class="group card bg-base-100 border border-base-200/80 rounded-lg shadow-xs p-4 hover:-translate-y-1 hover:shadow-md hover:border-sky-500/40 transition-all duration-200 relative overflow-hidden">
           <div class="absolute top-0 left-0 right-0 h-1 bg-sky-500"></div>
           <div class="flex items-center justify-between gap-2 mb-2">
             <span class="text-xs font-extrabold uppercase tracking-wider text-base-content/70">Male athletes</span>
@@ -132,7 +133,7 @@
         </div>
 
         <!-- Card 3: Female Athletes -->
-        <div class="group card bg-base-100 border border-base-200/80 rounded-2xl shadow-xs p-4 hover:-translate-y-1 hover:shadow-md hover:border-pink-500/40 transition-all duration-200 relative overflow-hidden">
+        <div class="group card bg-base-100 border border-base-200/80 rounded-lg shadow-xs p-4 hover:-translate-y-1 hover:shadow-md hover:border-pink-500/40 transition-all duration-200 relative overflow-hidden">
           <div class="absolute top-0 left-0 right-0 h-1 bg-pink-500"></div>
           <div class="flex items-center justify-between gap-2 mb-2">
             <span class="text-xs font-extrabold uppercase tracking-wider text-base-content/70">Female athletes</span>
@@ -148,7 +149,7 @@
         </div>
 
         <!-- Card 4: Overall Avg Score -->
-        <div class="group card bg-base-100 border border-base-200/80 rounded-2xl shadow-xs p-4 hover:-translate-y-1 hover:shadow-md hover:border-violet-500/40 transition-all duration-200 relative overflow-hidden">
+        <div class="group card bg-base-100 border border-base-200/80 rounded-lg shadow-xs p-4 hover:-translate-y-1 hover:shadow-md hover:border-violet-500/40 transition-all duration-200 relative overflow-hidden">
           <div class="absolute top-0 left-0 right-0 h-1 bg-violet-500"></div>
           <div class="flex items-center justify-between gap-2 mb-2">
             <span class="text-xs font-extrabold uppercase tracking-wider text-base-content/70">Overall average</span>
@@ -163,7 +164,7 @@
         </div>
 
         <!-- Card 5: Sport Branches -->
-        <div class="group card bg-base-100 border border-base-200/80 rounded-2xl shadow-xs p-4 hover:-translate-y-1 hover:shadow-md hover:border-amber-500/40 transition-all duration-200 relative overflow-hidden">
+        <div class="group card bg-base-100 border border-base-200/80 rounded-lg shadow-xs p-4 hover:-translate-y-1 hover:shadow-md hover:border-amber-500/40 transition-all duration-200 relative overflow-hidden">
           <div class="absolute top-0 left-0 right-0 h-1 bg-amber-500"></div>
           <div class="flex items-center justify-between gap-2 mb-2">
             <span class="text-xs font-extrabold uppercase tracking-wider text-base-content/70">Sport branches</span>
@@ -176,7 +177,7 @@
         </div>
 
         <!-- Card 6: Data Folders -->
-        <div class="group card bg-base-100 border border-base-200/80 rounded-2xl shadow-xs p-4 hover:-translate-y-1 hover:shadow-md hover:border-cyan-500/40 transition-all duration-200 relative overflow-hidden">
+        <div class="group card bg-base-100 border border-base-200/80 rounded-lg shadow-xs p-4 hover:-translate-y-1 hover:shadow-md hover:border-cyan-500/40 transition-all duration-200 relative overflow-hidden">
           <div class="absolute top-0 left-0 right-0 h-1 bg-cyan-500"></div>
           <div class="flex items-center justify-between gap-2 mb-2">
             <span class="text-xs font-extrabold uppercase tracking-wider text-base-content/70">Data folders</span>
@@ -191,11 +192,11 @@
 
       <div class="space-y-6">
         <!-- Chart 1: Total Athletes per Sport Branch -->
-        <div class="card bg-base-100 border border-base-200/80 rounded-2xl shadow-xs overflow-hidden">
+        <div class="card bg-base-100 border border-base-200/80 rounded-lg shadow-xs overflow-hidden">
           <div class="px-5 py-4 border-b border-base-200/60 bg-base-200/30 flex items-center justify-between gap-2 flex-wrap">
             <div class="flex items-center gap-2">
               <div class="w-2.5 h-2.5 rounded-full bg-emerald-500"></div>
-              <h3 class="font-bold text-sm text-base-content">Total Athletes per Sport Branch</h3>
+              <h3 class="font-extrabold text-sm text-base-content uppercase tracking-widest">Total Athletes per Sport Branch</h3>
             </div>
             <span class="text-[10px] font-bold text-base-content/60 uppercase tracking-wider">Registered athletes</span>
           </div>
@@ -224,11 +225,11 @@
 
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
           <!-- Chart 3: Average Performance by Gender -->
-          <div class="card bg-base-100 border border-base-200/80 rounded-2xl shadow-xs overflow-hidden">
+          <div class="card bg-base-100 border border-base-200/80 rounded-lg shadow-xs overflow-hidden">
             <div class="px-5 py-4 border-b border-base-200/60 bg-base-200/30 flex items-center justify-between gap-2 flex-wrap">
               <div class="flex items-center gap-2">
                 <div class="w-2.5 h-2.5 rounded-full bg-pink-500"></div>
-                <h3 class="font-bold text-sm text-base-content">Average Performance by Gender</h3>
+                <h3 class="font-extrabold text-sm text-base-content uppercase tracking-widest">Average Performance by Gender</h3>
               </div>
               <span class="text-xs font-bold text-base-content/60 uppercase tracking-wider">By gender</span>
             </div>
@@ -256,11 +257,11 @@
           </div>
 
           <!-- Chart 4: Average Performance by Benchmark Age Group -->
-          <div class="card bg-base-100 border border-base-200/80 rounded-2xl shadow-xs overflow-hidden">
+          <div class="card bg-base-100 border border-base-200/80 rounded-lg shadow-xs overflow-hidden">
             <div class="px-5 py-4 border-b border-base-200/60 bg-base-200/30 flex items-center justify-between gap-2 flex-wrap">
               <div class="flex items-center gap-2">
                 <div class="w-2.5 h-2.5 rounded-full bg-purple-600"></div>
-                <h3 class="font-bold text-sm text-base-content">Average Performance by Benchmark Age Group</h3>
+                <h3 class="font-extrabold text-sm text-base-content uppercase tracking-widest">Average Performance by Benchmark Age Group</h3>
               </div>
               <span class="text-xs font-bold text-base-content/60 uppercase tracking-wider">Benchmark age categories</span>
             </div>
@@ -302,7 +303,7 @@
             <div
               v-for="(folder, index) in folderStats"
               :key="folder.id"
-              class="card bg-base-100 border border-base-200/80 rounded-2xl shadow-xs overflow-hidden"
+              class="card bg-base-100 border border-base-200/80 rounded-lg shadow-xs overflow-hidden"
             >
               <!-- Card header (always visible, clickable) -->
               <button

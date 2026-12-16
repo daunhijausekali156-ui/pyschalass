@@ -6,7 +6,7 @@
         <div class="card-body p-6 flex-row items-center justify-between flex-wrap gap-4">
           <div class="space-y-1">
             <div class="badge badge-primary badge-outline text-xs">
-              <span>Security & Access Control</span>
+              <span class="uppercase tracking-widest font-black">Security & Access Control</span>
             </div>
             <h1 class="text-2xl font-extrabold tracking-tight">Account Management</h1>
             <p class="text-xs opacity-75">Manage user accounts, roles (Admin / Officer), and system access credentials</p>
@@ -43,15 +43,15 @@
           <table class="table table-sm w-full text-xs">
             <thead>
               <tr class="bg-base-200 text-base-content font-bold">
-                <th class="py-3.5 px-4">User Profile</th>
-                <th class="py-3.5 px-4">Username</th>
-                <th class="py-3.5 px-4">Email Address</th>
-                <th class="py-3.5 px-4 text-center">Role</th>
-                <th class="py-3.5 px-4 text-center">Max Devices</th>
-                <th class="py-3.5 px-4 text-center">Status</th>
-                <th class="py-3.5 px-4 text-center">Expires At</th>
-                <th class="py-3.5 px-4 text-center">Created At</th>
-                <th class="py-3.5 px-4 text-right">Actions</th>
+                <th class="py-3.5 px-4 uppercase tracking-widest text-[10px]">User Profile</th>
+                <th class="py-3.5 px-4 uppercase tracking-widest text-[10px]">Username</th>
+                <th class="py-3.5 px-4 uppercase tracking-widest text-[10px]">Email Address</th>
+                <th class="py-3.5 px-4 text-center uppercase tracking-widest text-[10px]">Role</th>
+                <th class="py-3.5 px-4 text-center uppercase tracking-widest text-[10px]">Max Devices</th>
+                <th class="py-3.5 px-4 text-center uppercase tracking-widest text-[10px]">Status</th>
+                <th class="py-3.5 px-4 text-center uppercase tracking-widest text-[10px]">Expires At</th>
+                <th class="py-3.5 px-4 text-center uppercase tracking-widest text-[10px]">Created At</th>
+                <th class="py-3.5 px-4 text-right uppercase tracking-widest text-[10px]">Actions</th>
               </tr>
             </thead>
             <tbody class="divide-y divide-base-200 font-medium">
@@ -59,12 +59,12 @@
                 <td class="py-3.5 px-4">
                   <div class="flex items-center gap-3">
                     <div class="avatar placeholder">
-                      <div class="w-9 h-9 rounded-full bg-primary/10 text-primary font-bold text-xs flex items-center justify-center">
+                      <div class="w-9 h-9 rounded-lg bg-primary/10 text-primary font-bold text-xs flex items-center justify-center">
                         <span>{{ u.name ? u.name.substring(0, 2).toUpperCase() : 'US' }}</span>
                       </div>
                     </div>
                     <div>
-                      <p class="font-bold text-base-content text-sm">{{ u.name }}</p>
+                      <p class="font-bold text-base-content text-sm tracking-tight">{{ u.name }}</p>
                     </div>
                   </div>
                 </td>
@@ -78,7 +78,7 @@
                 </td>
 
                 <td class="py-3.5 px-4 text-center">
-                  <span :class="['badge badge-sm font-bold',
+                  <span :class="['badge badge-sm font-bold tracking-wide',
                     u.role === 'admin'   ? 'badge-secondary badge-outline' :
                     u.role === 'kader'   ? 'badge-success badge-outline' :
                                           'badge-info badge-outline']">
@@ -138,15 +138,15 @@
 
                 <td class="py-3.5 px-4 text-right">
                   <div class="flex items-center justify-end gap-1.5">
-                    <button @click="sendResetEmail(u)" class="btn btn-primary btn-outline btn-xs gap-1 cursor-pointer" title="Send Password Reset Email">
+                    <button @click="sendResetEmail(u)" class="btn btn-primary btn-outline btn-xs gap-1 cursor-pointer hover:scale-105 transition-transform" title="Send Password Reset Email">
                       <v-icon name="hi-lock-closed" class="size-[1.2em]" />
                       <span>Reset Email</span>
                     </button>
-                    <button @click="openEditModal(u)" class="btn btn-info btn-outline btn-xs gap-1 cursor-pointer">
+                    <button @click="openEditModal(u)" class="btn btn-info btn-outline btn-xs gap-1 cursor-pointer hover:scale-105 transition-transform">
                       <v-icon name="bi-pencil-square" class="size-[1.2em]" />
                       <span>Edit</span>
                     </button>
-                    <button v-if="u.username !== 'admin'" @click="deleteUser(u)" class="btn btn-error btn-outline btn-xs gap-1 cursor-pointer">
+                    <button v-if="u.username !== 'admin'" @click="deleteUser(u)" class="btn btn-error btn-outline btn-xs gap-1 cursor-pointer hover:scale-105 transition-transform">
                       <v-icon name="hi-trash" class="size-[1.2em]" />
                     </button>
                   </div>

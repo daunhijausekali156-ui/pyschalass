@@ -11,7 +11,7 @@
         <div class="flex-1 px-3 min-w-0">
           <div class="min-w-0">
             <p class="shell-brand-title text-base-content truncate">PhysicalScore</p>
-            <p class="shell-brand-caption hidden sm:block">Performance assessment platform</p>
+            <p class="shell-brand-caption hidden sm:block uppercase tracking-widest">Performance assessment platform</p>
           </div>
         </div>
         <div class="flex-none flex items-center gap-3">
@@ -77,13 +77,13 @@
                   :href="item.href"
                   :class="[
                     'flex items-center gap-3 px-3 py-2.5 rounded-lg text-xs font-semibold transition-all is-drawer-close:tooltip is-drawer-close:tooltip-right',
-                    isRouteActive(item) ? 'bg-primary text-primary-content font-bold shadow-xs' : 'text-base-content/75 hover:bg-base-200 hover:text-base-content border border-transparent hover:border-base-300'
+                    isRouteActive(item) ? 'bg-primary text-primary-content font-bold shadow-xs border-l-2 border-primary-content pl-2.5' : 'text-base-content/75 hover:bg-base-200 hover:text-base-content border border-transparent hover:border-base-300'
                   ]"
                   :aria-current="isRouteActive(item) ? 'page' : undefined"
                   :data-tip="item.label"
                 >
                   <v-icon :name="item.icon" class="w-4 h-4 shrink-0" />
-                  <span class="is-drawer-close:hidden flex-1">{{ item.label }}</span>
+                  <span class="is-drawer-close:hidden flex-1 tracking-wide">{{ item.label }}</span>
                   <span
                     v-if="item.href === '/trash' && trashCount > 0"
                     class="badge badge-error badge-sm is-drawer-close:hidden"
@@ -98,7 +98,7 @@
         <div class="p-3 w-full border-t border-base-300 mt-auto space-y-2 shrink-0 bg-base-100">
           <div class="flex items-center gap-2.5">
             <div class="avatar placeholder shrink-0">
-              <div class="w-8 h-8 rounded-lg bg-primary/10 text-primary font-bold text-xs flex items-center justify-center uppercase border border-primary/20">
+              <div class="w-8 h-8 rounded bg-primary/10 text-primary font-bold text-xs flex items-center justify-center uppercase border border-primary/20">
                 <span>{{ userInitials }}</span>
               </div>
             </div>
@@ -113,7 +113,7 @@
             as="button"
             class="btn btn-error btn-outline btn-xs w-full cursor-pointer text-center"
           >
-            <span class="is-drawer-close:hidden">Logout</span>
+            <span class="is-drawer-close:hidden uppercase tracking-widest text-[10px]">Logout</span>
             <v-icon name="hi-logout" class="size-[1.2em] is-drawer-open:hidden" />
           </Link>
         </div>

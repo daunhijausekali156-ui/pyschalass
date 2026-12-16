@@ -6,7 +6,7 @@
         <div class="card-body p-6 flex-row items-center justify-between flex-wrap gap-4">
           <div class="space-y-1">
             <div class="badge badge-primary badge-outline text-xs">
-              <span>Directory Module</span>
+              <span class="uppercase tracking-widest font-black">Directory Module</span>
             </div>
             <h1 class="text-2xl font-extrabold tracking-tight">Athlete Directory</h1>
             <p v-if="!filterFolder" class="text-xs opacity-75">Manage registered athletes, physical evaluation history, and individual reports</p>
@@ -95,30 +95,30 @@
           <table class="table table-sm w-full">
             <thead>
               <tr class="bg-base-200 text-base-content font-bold">
-                <th class="w-12 text-center py-3 px-4">No</th>
-                <th class="py-3 px-4">Athlete Info</th>
-                <th class="py-3 px-4">Sport Branch</th>
-                <th class="py-3 px-4">Data Folder</th>
-                <th class="py-3 px-4 text-center">Gender & Age</th>
-                <th class="py-3 px-4 text-center">Latest BMI</th>
-                <th class="py-3 px-4 text-right">Actions</th>
+                <th class="w-12 text-center py-3 px-4 uppercase tracking-widest text-[10px]">No</th>
+                <th class="py-3 px-4 uppercase tracking-widest text-[10px]">Athlete Info</th>
+                <th class="py-3 px-4 uppercase tracking-widest text-[10px]">Sport Branch</th>
+                <th class="py-3 px-4 uppercase tracking-widest text-[10px]">Data Folder</th>
+                <th class="py-3 px-4 text-center uppercase tracking-widest text-[10px]">Gender & Age</th>
+                <th class="py-3 px-4 text-center uppercase tracking-widest text-[10px]">Latest BMI</th>
+                <th class="py-3 px-4 text-right uppercase tracking-widest text-[10px]">Actions</th>
               </tr>
             </thead>
             <tbody class="font-medium">
-              <tr v-for="(athlete, idx) in athletes.data" :key="athlete.id" class="hover">
+              <tr v-for="(athlete, idx) in athletes.data" :key="athlete.id" class="hover group">
                 <td class="text-center py-3 px-4 font-bold text-base-content/60">
                   {{ (athletes.current_page ? (athletes.current_page - 1) * athletes.per_page : 0) + idx + 1 }}
                 </td>
                 <td class="py-3 px-4">
                   <div class="flex items-center gap-3">
                     <div class="avatar placeholder">
-                      <div class="w-9 h-9 rounded-full bg-primary/10 text-primary font-bold text-xs flex items-center justify-center">
-                        <img v-if="athlete.photo_path" :src="'/storage/' + athlete.photo_path" class="object-cover" />
+                      <div class="w-9 h-9 rounded-lg bg-primary/10 text-primary font-bold text-xs flex items-center justify-center">
+                        <img v-if="athlete.photo_path" :src="'/storage/' + athlete.photo_path" class="object-cover rounded-full" />
                         <span v-else>{{ athlete.name ? athlete.name.substring(0, 2).toUpperCase() : 'AT' }}</span>
                       </div>
                     </div>
                     <div>
-                      <p class="font-bold text-base-content leading-snug">{{ athlete.name }}</p>
+                      <p class="font-bold text-base-content leading-snug tracking-tight">{{ athlete.name }}</p>
                       <div class="flex items-center gap-1.5 mt-0.5">
                         <span class="text-[10px] text-base-content/60 font-semibold">{{ athlete.athlete_number }}</span>
                         <span v-if="athlete.event_number" class="badge badge-info badge-outline badge-xs font-bold">
@@ -164,15 +164,15 @@
                 <td class="py-3 px-4 text-right">
                   <div class="flex items-center justify-end gap-1.5">
                     <button @click="openReportModal(athlete)" class="btn btn-success btn-outline btn-xs gap-1 cursor-pointer">
-                      <v-icon name="hi-document-text" class="size-[1.2em]" />
+                      <span class="transition-transform group-hover:scale-110 inline-flex"><v-icon name="hi-document-text" class="size-[1.2em]" /></span>
                       <span>Report</span>
                     </button>
                     <Link :href="'/athletes/' + athlete.id + '/edit'" class="btn btn-info btn-outline btn-xs gap-1">
-                      <v-icon name="hi-pencil" class="size-[1.2em]" />
+                      <span class="transition-transform group-hover:scale-110 inline-flex"><v-icon name="hi-pencil" class="size-[1.2em]" /></span>
                       <span>Edit</span>
                     </Link>
                     <button v-if="can('delete', 'Athlete')" @click="deleteAthlete(athlete)" class="btn btn-error btn-outline btn-xs gap-1 cursor-pointer">
-                      <v-icon name="hi-trash" class="size-[1.2em]" />
+                      <span class="transition-transform group-hover:scale-110 inline-flex"><v-icon name="hi-trash" class="size-[1.2em]" /></span>
                     </button>
                   </div>
                 </td>

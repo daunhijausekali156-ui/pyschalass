@@ -6,7 +6,7 @@
         <div class="card-body p-6 flex-row items-center justify-between flex-wrap gap-4">
           <div class="space-y-1">
             <div class="badge badge-primary badge-outline text-xs">
-              <span>Folder Management</span>
+              <span class="uppercase tracking-widest font-black">Folder Management</span>
             </div>
             <h1 class="text-2xl font-extrabold tracking-tight">Data Folders</h1>
             <p class="text-xs opacity-75">Group athlete physical test batches into data folders</p>
@@ -39,15 +39,15 @@
 
       <!-- Folders Grid -->
       <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
-        <div v-for="folder in folders.data" :key="folder.id" class="card bg-base-100 border border-base-200 shadow-xs hover:shadow-md hover:border-primary/40 transition-all">
+        <div v-for="folder in folders.data" :key="folder.id" class="card bg-base-100 border border-base-200 shadow-xs hover:shadow-lg hover:border-primary/60 transition-all">
           <div class="card-body p-5 space-y-4">
             <div class="flex items-start justify-between gap-3">
               <Link :href="'/folders/' + folder.id" class="flex items-center gap-3 group/link min-w-0">
-                <div class="w-10 h-10 rounded-xl bg-primary/10 text-primary flex items-center justify-center font-bold shrink-0 group-hover/link:scale-105 transition-transform">
+                <div class="w-10 h-10 rounded-lg bg-primary/10 text-primary flex items-center justify-center font-bold shrink-0 group-hover/link:scale-105 transition-transform">
                   <v-icon name="hi-folder" class="w-6 h-6" />
                 </div>
                 <div class="min-w-0">
-                  <h3 class="font-extrabold text-base-content leading-snug truncate group-hover/link:text-primary transition-colors">{{ folder.name }}</h3>
+                  <h3 class="font-extrabold text-base-content leading-snug truncate group-hover/link:text-primary transition-colors tracking-tight">{{ folder.name }}</h3>
                   <p class="text-[11px] text-base-content/60 font-medium">Created: {{ formatDate(folder.created_at) }}</p>
                 </div>
               </Link>
@@ -96,15 +96,15 @@
               </div>
 
               <div class="flex items-center gap-1.5 flex-wrap">
-                <Link :href="'/folders/' + folder.id" class="btn btn-primary btn-outline btn-xs gap-1">
+                <Link :href="'/folders/' + folder.id" class="btn btn-primary btn-outline btn-xs gap-1 hover:-translate-y-0.5 transition-transform">
                   <v-icon name="hi-chart-pie" class="size-[1.2em]" />
                   <span>Dashboard</span>
                 </Link>
-                <button type="button" @click="openPdfModal(folder)" class="btn btn-success btn-outline btn-xs gap-1 cursor-pointer">
+                <button type="button" @click="openPdfModal(folder)" class="btn btn-success btn-outline btn-xs gap-1 cursor-pointer hover:-translate-y-0.5 transition-transform">
                   <v-icon name="hi-document-text" class="size-[1.2em]" />
                   <span>PDF</span>
                 </button>
-                <Link :href="'/athletes?folder_id=' + folder.id" class="btn btn-outline btn-xs gap-1">
+                <Link :href="'/athletes?folder_id=' + folder.id" class="btn btn-outline btn-xs gap-1 hover:-translate-y-0.5 transition-transform">
                   <v-icon name="hi-users" class="size-[1.2em]" />
                   <span>Athletes</span>
                 </Link>
@@ -112,7 +112,7 @@
                   v-if="can('manage', 'all')"
                   type="button"
                   @click="duplicateFolder(folder)"
-                  class="btn btn-info btn-outline btn-xs gap-1 cursor-pointer"
+                  class="btn btn-info btn-outline btn-xs gap-1 cursor-pointer hover:-translate-y-0.5 transition-transform"
                 >
                   <v-icon name="bi-files" class="size-[1.2em]" />
                   <span>Duplicate</span>
@@ -121,7 +121,7 @@
                   v-if="can('manage', 'all')"
                   type="button"
                   @click="openAssignModal(folder)"
-                  class="btn btn-warning btn-outline btn-xs gap-1 cursor-pointer"
+                  class="btn btn-warning btn-outline btn-xs gap-1 cursor-pointer hover:-translate-y-0.5 transition-transform"
                 >
                   <v-icon name="bi-person-plus" class="size-[1.2em]" />
                   <span>Assign</span>

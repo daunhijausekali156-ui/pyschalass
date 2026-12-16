@@ -6,7 +6,7 @@
         <div class="card-body p-6 flex-row items-center justify-between flex-wrap gap-4">
           <div class="space-y-1">
             <div class="badge badge-primary badge-outline text-xs">
-              <span>Standardization Engine</span>
+              <span class="uppercase tracking-widest font-black">Standardization Engine</span>
             </div>
             <h1 class="text-2xl font-extrabold tracking-tight">Benchmark Standards Matrix</h1>
             <p class="text-xs opacity-75">Configure target benchmark scores by sport branch, gender, and age group</p>
@@ -29,7 +29,7 @@
       </div>
 
       <!-- Filters & Sport Branch Selector -->
-      <div class="card bg-base-100 border border-base-200 shadow-xs">
+      <div class="card bg-base-100 border border-base-200 shadow-xs border-l-4 border-primary">
         <div class="card-body p-5 flex-row items-center justify-between gap-4 flex-wrap">
           <div class="w-full sm:w-80">
             <label class="label text-xs font-bold p-0 mb-1">Filter Sport Branch</label>
@@ -56,14 +56,14 @@
           <table class="table table-sm w-full text-xs">
             <thead>
               <tr class="bg-base-200 text-base-content font-bold">
-                <th class="py-3.5 px-4">Label</th>
-                <th class="py-3.5 px-4">Age Range</th>
-                <th class="py-3.5 px-4 text-center">Gender</th>
-                <th v-for="ind in currentIndicators" :key="ind.id" class="py-3.5 px-4 text-center min-w-[130px] border-l border-base-300">
+                <th class="py-3.5 px-4 uppercase tracking-widest text-[10px]">Label</th>
+                <th class="py-3.5 px-4 uppercase tracking-widest text-[10px]">Age Range</th>
+                <th class="py-3.5 px-4 text-center uppercase tracking-widest text-[10px]">Gender</th>
+                <th v-for="ind in currentIndicators" :key="ind.id" class="py-3.5 px-4 text-center min-w-[130px] border-l border-base-300 uppercase tracking-widest text-[10px]">
                   <p class="font-bold text-base-content leading-tight">{{ ind.name }}</p>
                   <span v-if="ind.unit" class="text-[9.5px] text-base-content/60 font-semibold block mt-0.5">({{ ind.unit }})</span>
                 </th>
-                <th class="py-3.5 px-4 text-right border-l border-base-300">Actions</th>
+                <th class="py-3.5 px-4 text-right border-l border-base-300 uppercase tracking-widest text-[10px]">Actions</th>
               </tr>
             </thead>
             <tbody class="divide-y divide-base-200 font-medium">
@@ -77,10 +77,10 @@
                 </td>
 
                 <td class="py-3.5 px-4 text-center">
-                  <span v-if="bm.gender === 'M'" class="badge badge-info badge-sm font-bold shadow-xs w-6 h-6 rounded-full inline-flex items-center justify-center text-[10px]">
+                  <span v-if="bm.gender === 'M'" class="badge badge-info badge-sm font-bold tracking-wide shadow-xs w-6 h-6 rounded-full inline-flex items-center justify-center text-[10px]">
                     M
                   </span>
-                  <span v-else class="badge badge-secondary badge-sm font-bold shadow-xs w-6 h-6 rounded-full inline-flex items-center justify-center text-[10px]">
+                  <span v-else class="badge badge-secondary badge-sm font-bold tracking-wide shadow-xs w-6 h-6 rounded-full inline-flex items-center justify-center text-[10px]">
                     F
                   </span>
                 </td>
@@ -91,11 +91,11 @@
 
                 <td class="py-3.5 px-4 text-right border-l border-base-200">
                   <div class="flex items-center justify-end gap-1.5">
-                    <button @click="openEditModal(bm)" class="btn btn-info btn-outline btn-xs gap-1 cursor-pointer">
+                    <button @click="openEditModal(bm)" class="btn btn-info btn-outline btn-xs gap-1 cursor-pointer hover:scale-105 transition-transform">
                       <v-icon name="hi-pencil" class="size-[1.2em]" />
                       <span>Edit</span>
                     </button>
-                    <button @click="deleteBenchmark(bm)" class="btn btn-error btn-outline btn-xs gap-1 cursor-pointer">
+                    <button @click="deleteBenchmark(bm)" class="btn btn-error btn-outline btn-xs gap-1 cursor-pointer hover:scale-105 transition-transform">
                       <v-icon name="hi-trash" class="size-[1.2em]" />
                     </button>
                   </div>
