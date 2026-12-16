@@ -1,0 +1,24 @@
+{
+  "id": "FEAT-001",
+  "type": "fix",
+  "description": "Fix all 5 known bugs. These are independent of the redesign and must be done first to ensure a clean base.",
+  "status": "completed",
+  "steps": [
+    "Bug 3 — Remove the temporary /clear-report-cache route from routes/web.php. Delete the 3 lines: the comment '// Temporary: clear report cache' and the Route::get('/clear-report-cache', ...) closure block.",
+    "Bug 4 — Confirm Athletes/Index.vue Delete All button already has v-if=\"can('delete', 'Athlete') && !filterFolder\". Reading the file confirms this is already correct (line: `v-if=\"can('delete', 'Athlete') && !filterFolder\"`). No change needed.",
+    "Bug 2 — Confirm ReportService.php duplicate-row fix. Reading the file: computeIndividualReportData already calls ->unique('id')->values() on indicators and filters by indicatorIdsWithData. The fix is complete and correct. No change needed.",
+    "Bug 5 — Confirm legend overflow fix in both report files. Reading IndividualPreview.vue and AthleteReportPage.vue: the legend is already rendered as a flex-wrap row below the section title with gap-x-2 gap-y-0.5 and whitespace-nowrap on each item. This is correct. No change needed.",
+    "Bug 1 — Fix bar alignment in both IndividualPreview.vue and AthleteReportPage.vue. The Performance and Progress column bar containers use a flex div with display:flex, align-items:center, gap:4px, line-height:1. The bar <span> already has vertical-align:middle and flex-shrink:0. The text label span in the Performance column currently has only vertical-align:middle but the Progress label span uses display:inline-flex with align-items:center — these are already consistent. HOWEVER the outer <td> in the table does not constrain vertical centering when rendered in print/PDF context because the table uses border-collapse and default td vertical-align is 'middle' already. The actual fix needed: on the Progress column's outer text span, ensure it has line-height:1 AND the icon inside is inline-flex aligned. Both files already have this. The real outstanding alignment issue is that the bar <span> wrapper has 'vertical-align:middle' as an inline style but is inside a flex container where vertical-align has no effect. Replace the outer wrapper div from display:flex to use an inline-flex pattern that reliably centers in the print/PDF context: change style from display:flex to display:inline-flex on both the Performance and Progress wrapper divs in both files. This ensures the bar and text sit on the same baseline when rendered by the PDF engine (which uses a simplified box model). Apply this change in both IndividualPreview.vue and AthleteReportPage.vue — the two <td> cells for Performance and Progress columns."
+  ],
+  "acceptance_criteria": [
+    "routes/web.php no longer contains the /clear-report-cache route",
+    "IndividualPreview.vue Performance and Progress bar wrapper divs use display:inline-flex",
+    "AthleteReportPage.vue Performance and Progress bar wrapper divs use display:inline-flex",
+    "npm run build completes without errors"
+  ],
+  "verification": [
+    "cd 'g:\\Project 21 agus\\psyhicalscore\\psyhicalscore' && npm run build"
+  ],
+  "blocked_reason": null,
+  "findings": "1. Removed the 3-line /clear-report-cache route block (comment + closure) from routes/web.php. 2. Confirmed Athletes/Index.vue Delete All v-if already correct — no edit needed. 3. Confirmed ReportService.php duplicate-row fix already in place — no edit needed. 4. Confirmed legend overflow already fixed in both report files — no edit needed. 5. Changed display:flex to display:inline-flex on the bar-wrapper div in the Performance td and Progress td in both IndividualPreview.vue and AthleteReportPage.vue (4 occurrences total). Build: npm run build exited cleanly (✓ built in 29.54s); chunk-size warnings are pre-existing and unrelated to these changes."
+}

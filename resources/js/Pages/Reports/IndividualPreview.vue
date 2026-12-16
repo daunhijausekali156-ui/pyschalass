@@ -223,7 +223,7 @@
                     :class="[{ 'session-col-divider': si === 0 }, 'font-extrabold']"
                     :style="{ color: getScoreColor(data.session_scores[session.id]?.indicators[indicator.id]?.score) }"
                   >
-                    <div style="display:flex; align-items:center; justify-content:center; gap:4px; line-height:1;">
+                    <div style="display:inline-flex; align-items:center; justify-content:center; gap:4px; line-height:1;">
                       <span style="display:inline-block; width:32px; height:6px; background:#EDF1F6; border-radius:9999px; overflow:hidden; flex-shrink:0; vertical-align:middle;">
                         <span 
                           style="display:block; height:100%; border-radius:9999px;"
@@ -235,7 +235,7 @@
                   </td>
                   <!-- Progress relative to previous session -->
                   <td v-if="si > 0" class="session-col-divider">
-                    <div style="display:flex; align-items:center; justify-content:center; gap:4px; line-height:1;">
+                    <div style="display:inline-flex; align-items:center; justify-content:center; gap:4px; line-height:1;">
                       <span style="display:inline-block; width:32px; height:6px; background:#EDF1F6; border-radius:9999px; overflow:hidden; flex-shrink:0; vertical-align:middle;">
                         <span
                           style="display:block; height:100%; border-radius:9999px;"

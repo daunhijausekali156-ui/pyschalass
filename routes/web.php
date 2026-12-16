@@ -31,11 +31,6 @@ Route::get('/', function () {
     return redirect()->route('dashboard');
 });
 
-// Temporary: clear report cache
-Route::get('/clear-report-cache', function () {
-    \Illuminate\Support\Facades\Cache::flush();
-    return 'Cache cleared at ' . now();
-});
 
 Route::get('/login', [LoginController::class, 'show'])->name('login');
 Route::post('/login', [LoginController::class, 'authenticate']);

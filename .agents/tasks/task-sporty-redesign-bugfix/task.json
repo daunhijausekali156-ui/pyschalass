@@ -1,0 +1,7 @@
+{
+  "task_id": "task-sporty-redesign-bugfix",
+  "task_description": "Fix all known bugs (bar alignment, duplicate rows, temp cache route, Delete All v-if, legend overflow) and redesign all Vue pages to a sporty aesthetic WITHOUT changing any color values.",
+  "status": "pending",
+  "feature_order": ["FEAT-001", "FEAT-002"],
+  "blocked_reason": null
+}

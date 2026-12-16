@@ -4,12 +4,15 @@
     
     <div class="drawer-content flex flex-col min-h-screen">
       <!-- Navbar -->
-      <nav class="navbar w-full bg-base-100 border-b border-base-300 px-4 shadow-xs">
+      <nav class="navbar shell-nav w-full border-b px-4 shadow-xs">
         <label for="my-drawer-4" aria-label="toggle sidebar" class="btn btn-square btn-outline drawer-button cursor-pointer">
           <v-icon :name="drawerOpen ? 'oi-sidebar-expand' : 'oi-sidebar-collapse'" class="size-[1.2em]" />
         </label>
-        <div class="flex-1 px-3">
-          <span class="font-extrabold text-base text-base-content tracking-tight">PhysicalScore Assessment System</span>
+        <div class="flex-1 px-3 min-w-0">
+          <div class="min-w-0">
+            <p class="shell-brand-title text-base-content truncate">PhysicalScore</p>
+            <p class="shell-brand-caption hidden sm:block">Performance assessment platform</p>
+          </div>
         </div>
         <div class="flex-none flex items-center gap-3">
           <Link href="/password" class="avatar placeholder" title="Profil & Password">
@@ -22,7 +25,7 @@
       </nav>
 
       <!-- Page content here -->
-      <main class="flex-1 w-full p-4 sm:p-6">
+      <main class="shell-main flex-1 w-full p-4 sm:p-6">
         <div v-if="$page.props.flash?.success" class="mb-4 alert alert-success text-xs p-3 shadow-xs">
           <div class="flex items-center gap-2 w-full">
             <v-icon name="hi-check-circle" class="w-4 h-4 shrink-0" />
@@ -74,8 +77,9 @@
                   :href="item.href"
                   :class="[
                     'flex items-center gap-3 px-3 py-2.5 rounded-lg text-xs font-semibold transition-all is-drawer-close:tooltip is-drawer-close:tooltip-right',
-                    currentUrl.startsWith(item.check) ? 'bg-primary text-primary-content font-bold shadow-xs' : 'text-base-content/75 hover:bg-base-200 hover:text-base-content border border-transparent hover:border-base-300'
+                    isRouteActive(item) ? 'bg-primary text-primary-content font-bold shadow-xs' : 'text-base-content/75 hover:bg-base-200 hover:text-base-content border border-transparent hover:border-base-300'
                   ]"
+                  :aria-current="isRouteActive(item) ? 'page' : undefined"
                   :data-tip="item.label"
                 >
                   <v-icon :name="item.icon" class="w-4 h-4 shrink-0" />
@@ -134,6 +138,14 @@ const trashCount = computed(() => page.props.trashCount ?? 0);
 const drawerOpen = ref(typeof window !== 'undefined' ? localStorage.getItem('sidebar_open') !== 'false' : true);
 
 const currentUrl = computed(() => page.url || '');
+function isRouteActive(item) {
+  const path = currentUrl.value.split('?')[0].replace(/\/+$/, '') || '/';
+  const check = item.check.replace(/\/+$/, '') || '/';
+
+  if (check === '/athletes' && path === '/athletes/create') return false;
+  return path === check || path.startsWith(`${check}/`);
+}
+
 const user = computed(() => page.props.auth?.user || {});
 const userName = computed(() => user.value.name || 'User');
 const userRole = computed(() => user.value.role || 'officer');

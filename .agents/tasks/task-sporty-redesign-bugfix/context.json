@@ -1,0 +1,27 @@
+{
+  "project_type": "Laravel 12 + Inertia.js (Vue 3) + Tailwind CSS v4 + DaisyUI v5",
+  "language": "PHP 8.4 (backend) + TypeScript/Vue 3 (frontend)",
+  "build_system": "Vite 6 via laravel-vite-plugin. No npm workspace. Tailwind v4 uses @tailwindcss/vite plugin (no tailwind.config.js). DaisyUI theme is 'koni-prestasi' set via data-theme on <html>.",
+  "test_framework": "No automated frontend tests. Build verification only.",
+  "build_command": "npm run build (from g:\\Project 21 agus\\psyhicalscore\\psyhicalscore)",
+  "test_command": "npm run build (from g:\\Project 21 agus\\psyhicalscore\\psyhicalscore)",
+  "verification_instructions": "Run `npm run build` from the workspace root. A clean exit with no errors confirms the build passes.",
+  "snapshot_or_generated_files": null,
+  "environment_constraints": "Windows (PowerShell shell). Working dir is g:\\Project 21 agus\\psyhicalscore\\psyhicalscore. Never git push. Build command: npm run build.",
+  "contribution_requirements": "No AGENTS.md found. No color values may be changed (no hex codes, no Tailwind color class names like bg-primary, text-error). DaisyUI theme data-theme='koni-prestasi' stays unchanged.",
+  "key_patterns": "Pages use AppLayout.vue wrapper. DaisyUI component classes (card, btn, badge, table, modal). oh-vue-icons for icons (v-icon). Inertia Link for navigation. All existing color classes (bg-primary, text-error, badge-info, etc.) must be preserved exactly.",
+  "relevant_files": [
+    "resources/js/Layouts/AppLayout.vue",
+    "resources/js/Pages/Dashboard.vue",
+    "resources/js/Pages/Athletes/Index.vue",
+    "resources/js/Pages/Folders/Index.vue",
+    "resources/js/Pages/Users/Index.vue",
+    "resources/js/Pages/SportBranches/Index.vue",
+    "resources/js/Pages/Benchmarks/Index.vue",
+    "resources/js/Pages/Reports/IndividualPreview.vue",
+    "resources/js/Pages/Reports/AthleteReportPage.vue",
+    "routes/web.php",
+    "app/Services/ReportService.php"
+  ],
+  "directory_structure": "resources/js/Pages/ contains all Inertia page components. resources/js/Layouts/ has AppLayout.vue. resources/js/Components/ has shared components. app/Services/ has PHP services. routes/web.php is the single route file."
+}
