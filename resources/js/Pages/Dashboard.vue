@@ -61,7 +61,8 @@
             class="absolute inset-0 w-full h-full pointer-events-none"
             :style="{
               objectFit: 'cover',
-              transform: `scale(${banner.crop_zoom || 1}) translate(${((banner.crop_x ?? 50) - 50) * -1}%, ${((banner.crop_y ?? 50) - 50) * -1}%)`,
+              objectPosition: `${banner.crop_x ?? 50}% ${banner.crop_y ?? 50}%`,
+              transform: `scale(${banner.crop_zoom || 1})`,
               transformOrigin: 'center center',
             }"
           />
@@ -539,7 +540,8 @@
               class="absolute inset-0 w-full h-full pointer-events-none"
               :style="{
                 objectFit: 'cover',
-                transform: `scale(${bannerModal.crop_zoom}) translate(${(bannerModal.crop_x - 50) * -1}%, ${(bannerModal.crop_y - 50) * -1}%)`,
+                objectPosition: `${bannerModal.crop_x}% ${bannerModal.crop_y}%`,
+                transform: `scale(${bannerModal.crop_zoom})`,
                 transformOrigin: 'center center',
               }"
               draggable="false"
@@ -795,11 +797,16 @@ function onCropDragMove(e) {
   const dy = ((e.clientY - _cropLastY) / rect.height) * sensitivity;
   _cropLastX = e.clientX;
   _cropLastY = e.clientY;
+  // drag right → show more right side → increase crop_x
   bannerModal.value.crop_x = Math.max(0, Math.min(100, bannerModal.value.crop_x - dx));
   bannerModal.value.crop_y = Math.max(0, Math.min(100, bannerModal.value.crop_y - dy));
 }
 
 function onCropDragEnd() {
+  _cropDragging = false;
+  window.removeEventListener('mousemove', onCropDragMove);
+  window.removeEventListener('mouseup', onCropDragEnd);
+}
   _cropDragging = false;
   window.removeEventListener('mousemove', onCropDragMove);
   window.removeEventListener('mouseup', onCropDragEnd);
