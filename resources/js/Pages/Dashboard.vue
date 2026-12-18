@@ -59,6 +59,7 @@
             :src="banner.image_url"
             :alt="banner.title || 'Banner'"
             class="w-full h-full object-cover"
+            :style="{ objectPosition: banner.image_position || 'center center' }"
           />
           <div class="absolute inset-0 bg-gradient-to-t from-black/70 via-black/30 to-transparent"></div>
           <div class="absolute bottom-0 left-0 right-0 p-5 z-10">
@@ -518,7 +519,7 @@
           class="relative w-full h-40 rounded-xl overflow-hidden bg-base-200 flex items-center justify-center cursor-pointer"
           @click="triggerImagePick"
         >
-          <img v-if="bannerModal.previewUrl" :src="bannerModal.previewUrl" class="w-full h-full object-cover" alt="Preview" />
+          <img v-if="bannerModal.previewUrl" :src="bannerModal.previewUrl" class="w-full h-full object-cover" :style="{ objectPosition: bannerModal.image_position || 'center center' }" alt="Preview" />
           <div v-else class="text-center text-xs text-base-content/50">
             <v-icon name="hi-photograph" class="w-8 h-8 mx-auto mb-1" />
             <span>Click to choose image</span>
@@ -539,6 +540,26 @@
         <div>
           <label class="text-xs font-bold uppercase tracking-wider text-base-content/60">Sort order</label>
           <input v-model.number="bannerModal.sort_order" type="number" min="0" class="input input-bordered w-full mt-1 text-sm" placeholder="0" />
+        </div>
+        <!-- Image Position -->
+        <div>
+          <label class="text-xs font-bold uppercase tracking-wider text-base-content/60 block mb-2">Image Position</label>
+          <div class="grid grid-cols-3 gap-1.5 w-fit mx-auto">
+            <button
+              v-for="pos in positionOptions"
+              :key="pos.value"
+              type="button"
+              @click="bannerModal.image_position = pos.value"
+              :title="pos.label"
+              class="w-10 h-10 rounded-lg border-2 transition-all flex items-center justify-center text-xs"
+              :class="bannerModal.image_position === pos.value
+                ? 'border-primary bg-primary/20 text-primary'
+                : 'border-base-300 bg-base-200 text-base-content/40 hover:border-primary/50'"
+            >
+              <span class="text-[10px] font-bold leading-none text-center">{{ pos.icon }}</span>
+            </button>
+          </div>
+          <p class="text-xs text-base-content/40 text-center mt-1">{{ positionOptions.find(p => p.value === bannerModal.image_position)?.label || 'Center' }}</p>
         </div>
         <!-- Action buttons -->
         <div class="flex gap-2 pt-2">
@@ -624,6 +645,19 @@ function goToSlide(idx) {
 
 // ─── Admin banner modal ───────────────────────────────────────────────────────
 const bannerFileInput = ref(null);
+
+const positionOptions = [
+  { value: 'left top',      label: 'Top Left',     icon: '↖' },
+  { value: 'center top',    label: 'Top Center',   icon: '↑' },
+  { value: 'right top',     label: 'Top Right',    icon: '↗' },
+  { value: 'left center',   label: 'Middle Left',  icon: '←' },
+  { value: 'center center', label: 'Center',       icon: '⊙' },
+  { value: 'right center',  label: 'Middle Right', icon: '→' },
+  { value: 'left bottom',   label: 'Bottom Left',  icon: '↙' },
+  { value: 'center bottom', label: 'Bottom Center',icon: '↓' },
+  { value: 'right bottom',  label: 'Bottom Right', icon: '↘' },
+];
+
 const bannerModal = ref({
   open: false,
   id: null,
@@ -644,6 +678,7 @@ function openAddModal() {
     title: '',
     caption: '',
     sort_order: props.banners.length,
+    image_position: 'center center',
     saving: false,
   };
 }
@@ -657,6 +692,7 @@ function openEditModal(banner) {
     title: banner.title || '',
     caption: banner.caption || '',
     sort_order: banner.sort_order ?? 0,
+    image_position: banner.image_position || 'center center',
     saving: false,
   };
 }
@@ -683,6 +719,7 @@ function saveBanner() {
   data.append('title', bannerModal.value.title || '');
   data.append('caption', bannerModal.value.caption || '');
   data.append('sort_order', String(bannerModal.value.sort_order ?? 0));
+  data.append('image_position', bannerModal.value.image_position || 'center center');
 
   if (bannerModal.value.id) {
     router.post(`/dashboard-banners/${bannerModal.value.id}`, data, {

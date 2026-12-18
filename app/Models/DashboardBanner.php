@@ -8,6 +8,7 @@ class DashboardBanner extends Model
 {
     protected $fillable = [
         'image_path',
+        'image_position',
         'title',
         'caption',
         'sort_order',

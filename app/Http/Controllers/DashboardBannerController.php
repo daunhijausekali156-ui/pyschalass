@@ -25,10 +25,11 @@ class DashboardBannerController extends Controller
         abort_if(auth()->user()->role !== UserRole::Admin->value, 403);
 
         $request->validate([
-            'image'      => ['required', 'file', 'mimes:jpg,jpeg,png,webp,gif', 'max:4096'],
-            'title'      => ['nullable', 'string', 'max:120'],
-            'caption'    => ['nullable', 'string', 'max:240'],
-            'sort_order' => ['nullable', 'integer', 'min:0'],
+            'image'          => ['required', 'file', 'mimes:jpg,jpeg,png,webp,gif', 'max:4096'],
+            'title'          => ['nullable', 'string', 'max:120'],
+            'caption'        => ['nullable', 'string', 'max:240'],
+            'sort_order'     => ['nullable', 'integer', 'min:0'],
+            'image_position' => ['nullable', 'string', 'max:30'],
         ]);
 
         $result = $this->cloudinary()->uploadApi()->upload(
@@ -37,11 +38,12 @@ class DashboardBannerController extends Controller
         );
 
         DashboardBanner::create([
-            'image_path' => $result['secure_url'],
-            'title'      => $request->input('title'),
-            'caption'    => $request->input('caption'),
-            'sort_order' => $request->input('sort_order', 0),
-            'is_active'  => true,
+            'image_path'     => $result['secure_url'],
+            'image_position' => $request->input('image_position', 'center center'),
+            'title'          => $request->input('title'),
+            'caption'        => $request->input('caption'),
+            'sort_order'     => $request->input('sort_order', 0),
+            'is_active'      => true,
         ]);
 
         return redirect()->route('dashboard')->with('success', 'Banner added.');
@@ -52,16 +54,18 @@ class DashboardBannerController extends Controller
         abort_if(auth()->user()->role !== UserRole::Admin->value, 403);
 
         $request->validate([
-            'image'      => ['nullable', 'file', 'mimes:jpg,jpeg,png,webp,gif', 'max:4096'],
-            'title'      => ['nullable', 'string', 'max:120'],
-            'caption'    => ['nullable', 'string', 'max:240'],
-            'sort_order' => ['nullable', 'integer', 'min:0'],
+            'image'          => ['nullable', 'file', 'mimes:jpg,jpeg,png,webp,gif', 'max:4096'],
+            'title'          => ['nullable', 'string', 'max:120'],
+            'caption'        => ['nullable', 'string', 'max:240'],
+            'sort_order'     => ['nullable', 'integer', 'min:0'],
+            'image_position' => ['nullable', 'string', 'max:30'],
         ]);
 
         $data = [
-            'title'      => $request->input('title', $dashboardBanner->title),
-            'caption'    => $request->input('caption', $dashboardBanner->caption),
-            'sort_order' => $request->input('sort_order', $dashboardBanner->sort_order),
+            'title'          => $request->input('title', $dashboardBanner->title),
+            'caption'        => $request->input('caption', $dashboardBanner->caption),
+            'sort_order'     => $request->input('sort_order', $dashboardBanner->sort_order),
+            'image_position' => $request->input('image_position', $dashboardBanner->image_position ?? 'center center'),
         ];
 
         if ($request->hasFile('image')) {
