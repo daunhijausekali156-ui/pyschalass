@@ -869,21 +869,17 @@ onMounted(async () => {
 
   if (chartCaborRef.value && hasSportPerformanceData.value) {
     new Chart(chartCaborRef.value, {
-      type: 'line',
+      type: 'bar',
       plugins: [ChartDataLabels],
       data: {
         labels: props.performanceBySport.map(d => wrapLabel(d.name)),
         datasets: [{
           label: 'Average Score (%)',
           data: props.performanceBySport.map(d => d.average_score),
-          borderColor: '#10b981',
-          backgroundColor: 'rgba(16,185,129,0.1)',
-          pointBackgroundColor: '#10b981',
-          pointRadius: 4,
-          pointHoverRadius: 6,
-          tension: 0,
-          fill: true,
-          borderWidth: 2,
+          backgroundColor: '#10b981',
+          borderRadius: 8,
+          borderSkipped: false,
+          maxBarThickness: 45,
         }]
       },
       options: {
