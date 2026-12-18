@@ -5,28 +5,42 @@ namespace App\Http\Controllers;
 use App\Enums\UserRole;
 use App\Models\DashboardBanner;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Storage;
+use Cloudinary\Cloudinary;
 
 class DashboardBannerController extends Controller
 {
+    private function cloudinary(): Cloudinary
+    {
+        return new Cloudinary([
+            'cloud' => [
+                'cloud_name' => config('cloudinary.cloud_name', env('CLOUDINARY_CLOUD_NAME')),
+                'api_key'    => config('cloudinary.api_key',    env('CLOUDINARY_API_KEY')),
+                'api_secret' => config('cloudinary.api_secret', env('CLOUDINARY_API_SECRET')),
+            ],
+        ]);
+    }
+
     public function store(Request $request)
     {
         abort_if(auth()->user()->role !== UserRole::Admin->value, 403);
 
-        $validated = $request->validate([
+        $request->validate([
             'image'      => ['required', 'file', 'mimes:jpg,jpeg,png,webp,gif', 'max:4096'],
             'title'      => ['nullable', 'string', 'max:120'],
             'caption'    => ['nullable', 'string', 'max:240'],
             'sort_order' => ['nullable', 'integer', 'min:0'],
         ]);
 
-        $path = $request->file('image')->store('banners', 'public');
+        $result = $this->cloudinary()->uploadApi()->upload(
+            $request->file('image')->getRealPath(),
+            ['folder' => 'physicalScore/banners']
+        );
 
         DashboardBanner::create([
-            'image_path' => $path,
-            'title'      => $validated['title'] ?? null,
-            'caption'    => $validated['caption'] ?? null,
-            'sort_order' => $validated['sort_order'] ?? 0,
+            'image_path' => $result['secure_url'],
+            'title'      => $request->input('title'),
+            'caption'    => $request->input('caption'),
+            'sort_order' => $request->input('sort_order', 0),
             'is_active'  => true,
         ]);
 
@@ -37,7 +51,7 @@ class DashboardBannerController extends Controller
     {
         abort_if(auth()->user()->role !== UserRole::Admin->value, 403);
 
-        $validated = $request->validate([
+        $request->validate([
             'image'      => ['nullable', 'file', 'mimes:jpg,jpeg,png,webp,gif', 'max:4096'],
             'title'      => ['nullable', 'string', 'max:120'],
             'caption'    => ['nullable', 'string', 'max:240'],
@@ -45,14 +59,17 @@ class DashboardBannerController extends Controller
         ]);
 
         $data = [
-            'title'      => $validated['title'] ?? $dashboardBanner->title,
-            'caption'    => $validated['caption'] ?? $dashboardBanner->caption,
-            'sort_order' => $validated['sort_order'] ?? $dashboardBanner->sort_order,
+            'title'      => $request->input('title', $dashboardBanner->title),
+            'caption'    => $request->input('caption', $dashboardBanner->caption),
+            'sort_order' => $request->input('sort_order', $dashboardBanner->sort_order),
         ];
 
         if ($request->hasFile('image')) {
-            Storage::disk('public')->delete($dashboardBanner->image_path);
-            $data['image_path'] = $request->file('image')->store('banners', 'public');
+            $result = $this->cloudinary()->uploadApi()->upload(
+                $request->file('image')->getRealPath(),
+                ['folder' => 'physicalScore/banners']
+            );
+            $data['image_path'] = $result['secure_url'];
         }
 
         $dashboardBanner->update($data);
@@ -63,10 +80,7 @@ class DashboardBannerController extends Controller
     public function destroy(DashboardBanner $dashboardBanner)
     {
         abort_if(auth()->user()->role !== UserRole::Admin->value, 403);
-
-        Storage::disk('public')->delete($dashboardBanner->image_path);
         $dashboardBanner->delete();
-
         return redirect()->route('dashboard')->with('success', 'Banner deleted.');
     }
 }

@@ -3,7 +3,6 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Support\Facades\Storage;
 
 class DashboardBanner extends Model
 {
@@ -30,6 +29,7 @@ class DashboardBanner extends Model
         if (!$this->image_path) {
             return null;
         }
-        return Storage::disk('public')->url($this->image_path);
+        // image_path stores full Cloudinary URL
+        return $this->image_path;
     }
 }
