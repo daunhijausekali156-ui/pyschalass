@@ -45,7 +45,7 @@
       </div>
 
       <!-- ─── Banner Slider ─────────────────────────────────────────── -->
-      <div v-if="banners.length > 0" class="relative overflow-hidden rounded-2xl shadow-md h-[180px] sm:h-[280px]">
+      <div v-if="banners.length > 0" class="relative overflow-hidden rounded-2xl shadow-md" style="max-height: 400px; min-height: 160px;">
         <!-- Slides -->
         <div
           v-for="(banner, idx) in banners"
@@ -60,7 +60,7 @@
             :alt="banner.title || 'Banner'"
             class="absolute inset-0 w-full h-full pointer-events-none"
             :style="{
-              objectFit: 'cover',
+              objectFit: 'contain',
               objectPosition: `${banner.crop_x ?? 50}% ${banner.crop_y ?? 50}%`,
               transform: `scale(${banner.crop_zoom || 1})`,
               transformOrigin: 'center center',
@@ -539,7 +539,7 @@
               :src="bannerModal.previewUrl"
               class="absolute inset-0 w-full h-full pointer-events-none"
               :style="{
-                objectFit: 'cover',
+                objectFit: 'contain',
                 objectPosition: `${bannerModal.crop_x}% ${bannerModal.crop_y}%`,
                 transform: `scale(${bannerModal.crop_zoom})`,
                 transformOrigin: 'center center',
