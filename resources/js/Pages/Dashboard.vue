@@ -869,16 +869,21 @@ onMounted(async () => {
 
   if (chartCaborRef.value && hasSportPerformanceData.value) {
     new Chart(chartCaborRef.value, {
-      type: 'bar',
+      type: 'line',
       plugins: [ChartDataLabels],
       data: {
         labels: props.performanceBySport.map(d => wrapLabel(d.name)),
         datasets: [{
           label: 'Average Score (%)',
           data: props.performanceBySport.map(d => d.average_score),
-          backgroundColor: '#2563eb',
-          borderRadius: 6,
-          maxBarThickness: 45,
+          borderColor: '#10b981',
+          backgroundColor: 'rgba(16,185,129,0.15)',
+          pointBackgroundColor: '#10b981',
+          pointRadius: 4,
+          pointHoverRadius: 6,
+          tension: 0.4,
+          fill: true,
+          borderWidth: 2,
         }]
       },
       options: {
@@ -909,7 +914,7 @@ onMounted(async () => {
             ticks: { 
               color: '#cbd5e1',
               font: { size: 9.5 },
-              autoSkip: false,
+              maxTicksLimit: 10,
               maxRotation: 45,
               minRotation: 0
             }
@@ -956,21 +961,16 @@ onMounted(async () => {
 
   if (chartCountRef.value && hasSportCountData.value) {
     new Chart(chartCountRef.value, {
-      type: 'line',
+      type: 'bar',
       plugins: [ChartDataLabels],
       data: {
         labels: props.athletesBySport.map(d => wrapLabel(d.name)),
         datasets: [{
           label: 'Athlete Count',
           data: props.athletesBySport.map(d => d.athletes_count),
-          borderColor: '#10b981',
-          backgroundColor: 'rgba(16,185,129,0.15)',
-          tension: 0.4,
-          pointRadius: 4,
-          pointHoverRadius: 6,
-          fill: true,
-          borderWidth: 2,
-          pointBackgroundColor: '#10b981',
+          backgroundColor: '#10b981',
+          borderRadius: 6,
+          maxBarThickness: 40,
         }]
       },
       options: {
