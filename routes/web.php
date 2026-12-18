@@ -13,6 +13,7 @@ use App\Http\Controllers\SignatoryController;
 use App\Http\Controllers\LetterheadTemplateController;
 use App\Http\Controllers\UserController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\DashboardBannerController;
 use App\Http\Controllers\ReportController;
 use App\Http\Controllers\Select2Controller;
 use App\Http\Controllers\FolderController;
@@ -48,6 +49,10 @@ Route::middleware(['auth', 'fingerprint'])->group(function () {
     Route::post('/heartbeat', fn() => response()->json(['status' => 'alive']))->name('heartbeat');
 
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
+
+    Route::post('dashboard-banners', [DashboardBannerController::class, 'store'])->name('dashboard-banners.store');
+    Route::post('dashboard-banners/{dashboardBanner}', [DashboardBannerController::class, 'update'])->name('dashboard-banners.update');
+    Route::delete('dashboard-banners/{dashboardBanner}', [DashboardBannerController::class, 'destroy'])->name('dashboard-banners.destroy');
 
     Route::get('/password', [PasswordController::class, 'show'])->name('password.show');
     Route::put('/password', [PasswordController::class, 'update'])->name('password.update');

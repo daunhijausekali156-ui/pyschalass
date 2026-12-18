@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Enums\UserRole;
+use App\Models\DashboardBanner;
 use App\Services\DashboardService;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
@@ -32,13 +33,25 @@ class DashboardController extends Controller
             }
         }
 
+        $banners = DashboardBanner::active()
+            ->get()
+            ->map(fn ($b) => [
+                'id'         => $b->id,
+                'image_url'  => $b->image_url,
+                'title'      => $b->title,
+                'caption'    => $b->caption,
+                'sort_order' => $b->sort_order,
+                'is_active'  => $b->is_active,
+            ]);
+
         return Inertia::render('Dashboard', compact(
             'kpi',
             'performanceBySport',
             'performanceByGender',
             'athletesBySport',
             'performanceByAgeGroup',
-            'folderStats'
+            'folderStats',
+            'banners'
         ));
     }
 }

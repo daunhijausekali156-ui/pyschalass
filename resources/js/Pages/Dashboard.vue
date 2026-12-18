@@ -44,6 +44,83 @@
         </div>
       </div>
 
+      <!-- ─── Banner Slider ─────────────────────────────────────────── -->
+      <div v-if="banners.length > 0" class="relative overflow-hidden rounded-2xl shadow-md h-[180px] sm:h-[280px]">
+        <!-- Slides -->
+        <div
+          v-for="(banner, idx) in banners"
+          :key="banner.id"
+          class="absolute inset-0 transition-opacity duration-700 group"
+          :class="idx === activeSlide ? 'opacity-100 z-10' : 'opacity-0 z-0'"
+          @mouseenter="pauseSlider"
+          @mouseleave="resumeSlider"
+        >
+          <img
+            :src="banner.image_url"
+            :alt="banner.title || 'Banner'"
+            class="w-full h-full object-cover"
+          />
+          <div class="absolute inset-0 bg-gradient-to-t from-black/70 via-black/30 to-transparent"></div>
+          <div class="absolute bottom-0 left-0 right-0 p-5 z-10">
+            <p v-if="banner.caption" class="text-xs text-slate-300 font-medium mb-1">{{ banner.caption }}</p>
+            <p v-if="banner.title" class="text-xl sm:text-2xl font-black text-white leading-tight drop-shadow">{{ banner.title }}</p>
+          </div>
+          <div v-if="isAdmin" class="absolute top-3 right-3 z-20 opacity-0 group-hover:opacity-100 transition-opacity">
+            <button
+              type="button"
+              class="btn btn-sm btn-circle bg-black/50 border-0 text-white hover:bg-black/70"
+              @click.stop="openEditModal(banner)"
+              title="Edit banner"
+            >
+              <v-icon name="hi-pencil" class="w-4 h-4" />
+            </button>
+          </div>
+        </div>
+        <!-- Prev / Next arrows -->
+        <button
+          v-if="banners.length > 1"
+          type="button"
+          class="absolute left-3 top-1/2 -translate-y-1/2 z-20 btn btn-sm btn-circle bg-black/40 border-0 text-white hover:bg-black/60"
+          @click="prevSlide"
+          aria-label="Previous banner"
+        >
+          <v-icon name="hi-chevron-left" class="w-5 h-5" />
+        </button>
+        <button
+          v-if="banners.length > 1"
+          type="button"
+          class="absolute right-3 top-1/2 -translate-y-1/2 z-20 btn btn-sm btn-circle bg-black/40 border-0 text-white hover:bg-black/60"
+          @click="nextSlide"
+          aria-label="Next banner"
+        >
+          <v-icon name="hi-chevron-right" class="w-5 h-5" />
+        </button>
+        <!-- Dot indicators -->
+        <div v-if="banners.length > 1" class="absolute bottom-3 left-1/2 -translate-x-1/2 z-20 flex gap-1.5">
+          <button
+            v-for="(_, idx) in banners"
+            :key="idx"
+            type="button"
+            class="h-2 rounded-full transition-all duration-200"
+            :class="idx === activeSlide ? 'bg-white w-4' : 'bg-white/50 w-2'"
+            @click="goToSlide(idx)"
+            :aria-label="`Go to slide ${idx + 1}`"
+          />
+        </div>
+      </div>
+      <!-- Admin: add slide button -->
+      <div v-if="isAdmin && banners.length < 5" class="flex justify-end">
+        <button
+          type="button"
+          class="btn btn-xs btn-outline gap-1"
+          @click="openAddModal"
+        >
+          <v-icon name="hi-plus" class="w-3 h-3" />
+          {{ banners.length === 0 ? 'Add banner slide' : 'Add slide' }}
+        </button>
+      </div>
+      <!-- ─────────────────────────────────────────────────────────────── -->
+
       <section class="dashboard-lead grid grid-cols-1 lg:grid-cols-12 gap-5" aria-label="Performance overview and shortcuts">
         <div class="dashboard-lead-chart card bg-base-100 border border-base-200/80 overflow-hidden lg:col-span-8">
           <div class="dashboard-section-heading flex items-center justify-between gap-3 flex-wrap border-b border-base-200/60 bg-base-200/30 px-5 py-4">
@@ -424,15 +501,78 @@
         </div>
       </template>
     </div>
+
+    <!-- ─── Admin Banner Modal ────────────────────────────────────────── -->
+    <div
+      v-if="isAdmin && bannerModal.open"
+      class="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4"
+      @click.self="closeBannerModal"
+    >
+      <div class="bg-base-100 rounded-2xl shadow-2xl w-full max-w-md p-6 space-y-4">
+        <div class="flex items-center justify-between">
+          <h3 class="font-black text-base">{{ bannerModal.id ? 'Edit Slide' : 'Add Slide' }}</h3>
+          <button type="button" class="btn btn-sm btn-circle btn-ghost" @click="closeBannerModal">✕</button>
+        </div>
+        <!-- Image preview / picker -->
+        <div
+          class="relative w-full h-40 rounded-xl overflow-hidden bg-base-200 flex items-center justify-center cursor-pointer"
+          @click="triggerImagePick"
+        >
+          <img v-if="bannerModal.previewUrl" :src="bannerModal.previewUrl" class="w-full h-full object-cover" alt="Preview" />
+          <div v-else class="text-center text-xs text-base-content/50">
+            <v-icon name="hi-photograph" class="w-8 h-8 mx-auto mb-1" />
+            <span>Click to choose image</span>
+          </div>
+          <input ref="bannerFileInput" type="file" accept="image/*" class="hidden" @change="onBannerFileChange" />
+        </div>
+        <!-- Title -->
+        <div>
+          <label class="text-xs font-bold uppercase tracking-wider text-base-content/60">Title</label>
+          <input v-model="bannerModal.title" type="text" class="input input-bordered w-full mt-1 text-sm" placeholder="Slide title..." maxlength="120" />
+        </div>
+        <!-- Caption -->
+        <div>
+          <label class="text-xs font-bold uppercase tracking-wider text-base-content/60">Caption</label>
+          <input v-model="bannerModal.caption" type="text" class="input input-bordered w-full mt-1 text-sm" placeholder="Caption above title..." maxlength="240" />
+        </div>
+        <!-- Sort order -->
+        <div>
+          <label class="text-xs font-bold uppercase tracking-wider text-base-content/60">Sort order</label>
+          <input v-model.number="bannerModal.sort_order" type="number" min="0" class="input input-bordered w-full mt-1 text-sm" placeholder="0" />
+        </div>
+        <!-- Action buttons -->
+        <div class="flex gap-2 pt-2">
+          <button
+            type="button"
+            class="btn btn-primary flex-1 btn-sm"
+            :disabled="bannerModal.saving"
+            @click="saveBanner"
+          >
+            <span v-if="bannerModal.saving" class="loading loading-spinner loading-xs"></span>
+            {{ bannerModal.id ? 'Save changes' : 'Upload & save' }}
+          </button>
+          <button
+            v-if="bannerModal.id"
+            type="button"
+            class="btn btn-error btn-sm"
+            :disabled="bannerModal.saving"
+            @click="deleteBanner(bannerModal.id)"
+          >
+            Delete
+          </button>
+        </div>
+      </div>
+    </div>
+    <!-- ──────────────────────────────────────────────────────────────── -->
   </AppLayout>
 </template>
 
 <script setup>
-import { ref, computed, onMounted, nextTick, watch } from 'vue';
+import { ref, computed, onMounted, onUnmounted, nextTick, watch } from 'vue';
 import Chart from 'chart.js/auto';
 import ChartDataLabels from 'chartjs-plugin-datalabels';
 import AppLayout from '@/Layouts/AppLayout.vue';
-import { Link, usePage } from '@inertiajs/vue3';
+import { router, Link, usePage } from '@inertiajs/vue3';
 
 const props = defineProps({
   kpi: { type: Object, default: () => ({}) },
@@ -441,10 +581,133 @@ const props = defineProps({
   athletesBySport: { type: Array, default: () => [] },
   performanceByAgeGroup: { type: Array, default: () => [] },
   folderStats: { type: Array, default: () => [] },
+  banners: { type: Array, default: () => [] },
 });
 
 const page = usePage();
 const dashboardUser = computed(() => page.props.auth?.user?.name || 'there');
+
+const isAdmin = computed(() => page.props.auth?.user?.role === 'admin');
+
+// ─── Banner slider state ──────────────────────────────────────────────────────
+const activeSlide = ref(0);
+let sliderTimer = null;
+
+function startSlider() {
+  if (!props.banners || props.banners.length <= 1) return;
+  sliderTimer = setInterval(() => {
+    activeSlide.value = (activeSlide.value + 1) % props.banners.length;
+  }, 5000);
+}
+
+function stopSlider() {
+  clearInterval(sliderTimer);
+  sliderTimer = null;
+}
+
+function pauseSlider() { stopSlider(); }
+function resumeSlider() { startSlider(); }
+
+function nextSlide() {
+  if (!props.banners.length) return;
+  activeSlide.value = (activeSlide.value + 1) % props.banners.length;
+}
+
+function prevSlide() {
+  if (!props.banners.length) return;
+  activeSlide.value = (activeSlide.value - 1 + props.banners.length) % props.banners.length;
+}
+
+function goToSlide(idx) {
+  activeSlide.value = idx;
+}
+
+// ─── Admin banner modal ───────────────────────────────────────────────────────
+const bannerFileInput = ref(null);
+const bannerModal = ref({
+  open: false,
+  id: null,
+  previewUrl: null,
+  file: null,
+  title: '',
+  caption: '',
+  sort_order: 0,
+  saving: false,
+});
+
+function openAddModal() {
+  bannerModal.value = {
+    open: true,
+    id: null,
+    previewUrl: null,
+    file: null,
+    title: '',
+    caption: '',
+    sort_order: props.banners.length,
+    saving: false,
+  };
+}
+
+function openEditModal(banner) {
+  bannerModal.value = {
+    open: true,
+    id: banner.id,
+    previewUrl: banner.image_url,
+    file: null,
+    title: banner.title || '',
+    caption: banner.caption || '',
+    sort_order: banner.sort_order ?? 0,
+    saving: false,
+  };
+}
+
+function closeBannerModal() {
+  bannerModal.value.open = false;
+}
+
+function triggerImagePick() {
+  bannerFileInput.value?.click();
+}
+
+function onBannerFileChange(e) {
+  const file = e.target.files[0];
+  if (!file) return;
+  bannerModal.value.file = file;
+  bannerModal.value.previewUrl = URL.createObjectURL(file);
+}
+
+function saveBanner() {
+  bannerModal.value.saving = true;
+  const data = new FormData();
+  if (bannerModal.value.file) data.append('image', bannerModal.value.file);
+  data.append('title', bannerModal.value.title || '');
+  data.append('caption', bannerModal.value.caption || '');
+  data.append('sort_order', String(bannerModal.value.sort_order ?? 0));
+
+  if (bannerModal.value.id) {
+    router.post(`/dashboard-banners/${bannerModal.value.id}`, data, {
+      forceFormData: true,
+      onSuccess: () => { bannerModal.value.open = false; },
+      onFinish: () => { bannerModal.value.saving = false; },
+    });
+  } else {
+    router.post('/dashboard-banners', data, {
+      forceFormData: true,
+      onSuccess: () => { bannerModal.value.open = false; },
+      onFinish: () => { bannerModal.value.saving = false; },
+    });
+  }
+}
+
+function deleteBanner(id) {
+  if (!confirm('Delete this banner slide?')) return;
+  bannerModal.value.saving = true;
+  router.delete(`/dashboard-banners/${id}`, {
+    onSuccess: () => { bannerModal.value.open = false; },
+    onFinish: () => { bannerModal.value.saving = false; },
+  });
+}
+// ─────────────────────────────────────────────────────────────────────────────
 
 const chartCaborRef = ref(null);
 const chartGenderRef = ref(null);
@@ -693,16 +956,21 @@ onMounted(async () => {
 
   if (chartCountRef.value && hasSportCountData.value) {
     new Chart(chartCountRef.value, {
-      type: 'bar',
+      type: 'line',
       plugins: [ChartDataLabels],
       data: {
         labels: props.athletesBySport.map(d => wrapLabel(d.name)),
         datasets: [{
           label: 'Athlete Count',
           data: props.athletesBySport.map(d => d.athletes_count),
-          backgroundColor: '#10b981',
-          borderRadius: 6,
-          maxBarThickness: 45,
+          borderColor: '#10b981',
+          backgroundColor: 'rgba(16,185,129,0.15)',
+          tension: 0.4,
+          pointRadius: 4,
+          pointHoverRadius: 6,
+          fill: true,
+          borderWidth: 2,
+          pointBackgroundColor: '#10b981',
         }]
       },
       options: {
@@ -716,24 +984,26 @@ onMounted(async () => {
           datalabels: {
             anchor: 'end',
             align: 'top',
-            formatter: (v) => v !== null && v !== undefined ? v : '',
+            formatter: (v) => v !== null && v !== undefined ? String(v) : '',
             font: { weight: 'bold', size: 10 },
             color: '#ffffff'
           }
         },
         scales: {
-          y: { 
+          y: {
+            min: 0,
             grid: { color: 'rgba(248, 250, 252, 0.08)' },
             ticks: { color: '#cbd5e1', font: { size: 10 } }
           },
           x: {
             grid: { display: false },
-            ticks: { 
+            ticks: {
               color: '#cbd5e1',
               font: { size: 9.5 },
               autoSkip: false,
               maxRotation: 45,
-              minRotation: 0
+              minRotation: 0,
+              maxTicksLimit: 10
             }
           }
         }
@@ -798,5 +1068,12 @@ onMounted(async () => {
     await nextTick();
     initChartsForIndex(0);
   }
+
+  // Start banner slider
+  startSlider();
+});
+
+onUnmounted(() => {
+  stopSlider();
 });
 </script>
