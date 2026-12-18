@@ -45,21 +45,29 @@
       </div>
 
       <!-- ─── Banner Slider ─────────────────────────────────────────── -->
-      <div v-if="banners.length > 0" class="relative overflow-hidden rounded-2xl shadow-md">
-        <!-- Slides -->
+      <div v-if="banners.length > 0" class="relative overflow-hidden rounded-2xl shadow-md" style="aspect-ratio: auto;">
+        <!-- Invisible first image to set container height -->
+        <img
+          :src="banners[0].image_url"
+          class="w-full h-auto block invisible"
+          aria-hidden="true"
+        />
+        <!-- Slides (all absolute, overlapping) -->
         <div
           v-for="(banner, idx) in banners"
           :key="banner.id"
-          class="transition-opacity duration-700 group"
-          :class="idx === activeSlide ? 'relative opacity-100 z-10' : 'absolute inset-0 opacity-0 z-0'"
+          class="absolute inset-0 transition-opacity duration-700 group overflow-hidden"
+          :class="idx === activeSlide ? 'opacity-100 z-10' : 'opacity-0 z-0'"
           @mouseenter="pauseSlider"
           @mouseleave="resumeSlider"
         >
           <img
             :src="banner.image_url"
             :alt="banner.title || 'Banner'"
-            class="w-full h-auto block pointer-events-none"
+            class="w-full h-full block pointer-events-none"
             :style="{
+              objectFit: 'cover',
+              objectPosition: `${banner.crop_x ?? 50}% ${banner.crop_y ?? 50}%`,
               transform: `scale(${banner.crop_zoom || 1})`,
               transformOrigin: `${banner.crop_x ?? 50}% ${banner.crop_y ?? 50}%`,
             }"
