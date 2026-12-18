@@ -58,8 +58,9 @@
           <img
             :src="banner.image_url"
             :alt="banner.title || 'Banner'"
-            class="w-full h-full object-cover pointer-events-none"
+            class="absolute inset-0 w-full h-full pointer-events-none"
             :style="{
+              objectFit: 'cover',
               transform: `scale(${banner.crop_zoom || 1}) translate(${((banner.crop_x ?? 50) - 50) * -1}%, ${((banner.crop_y ?? 50) - 50) * -1}%)`,
               transformOrigin: 'center center',
             }"
@@ -535,9 +536,10 @@
             <img
               v-if="bannerModal.previewUrl"
               :src="bannerModal.previewUrl"
-              class="absolute inset-0 w-full h-full object-cover pointer-events-none"
+              class="absolute inset-0 w-full h-full pointer-events-none"
               :style="{
-                transform: `scale(${bannerModal.crop_zoom}) translate(${((bannerModal.crop_x) - 50) * -1}%, ${((bannerModal.crop_y) - 50) * -1}%)`,
+                objectFit: 'cover',
+                transform: `scale(${bannerModal.crop_zoom}) translate(${(bannerModal.crop_x - 50) * -1}%, ${(bannerModal.crop_y - 50) * -1}%)`,
                 transformOrigin: 'center center',
               }"
               draggable="false"
