@@ -50,8 +50,8 @@
         <div
           v-for="(banner, idx) in banners"
           :key="banner.id"
-          class="transition-opacity duration-700 group relative"
-          :class="idx === activeSlide ? 'opacity-100 z-10' : 'opacity-0 z-0 absolute inset-0'"
+          class="transition-opacity duration-700 group"
+          :class="idx === activeSlide ? 'relative opacity-100 z-10' : 'absolute inset-0 opacity-0 z-0'"
           @mouseenter="pauseSlider"
           @mouseleave="resumeSlider"
         >
