@@ -807,10 +807,6 @@ function onCropDragEnd() {
   window.removeEventListener('mousemove', onCropDragMove);
   window.removeEventListener('mouseup', onCropDragEnd);
 }
-  _cropDragging = false;
-  window.removeEventListener('mousemove', onCropDragMove);
-  window.removeEventListener('mouseup', onCropDragEnd);
-}
 
 function onCropTouchStart(e) {
   if (!bannerModal.value.previewUrl) return;
