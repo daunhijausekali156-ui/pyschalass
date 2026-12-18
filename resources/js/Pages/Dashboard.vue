@@ -45,25 +45,23 @@
       </div>
 
       <!-- ─── Banner Slider ─────────────────────────────────────────── -->
-      <div v-if="banners.length > 0" class="relative overflow-hidden rounded-2xl shadow-md" style="max-height: 400px; min-height: 160px;">
+      <div v-if="banners.length > 0" class="relative overflow-hidden rounded-2xl shadow-md">
         <!-- Slides -->
         <div
           v-for="(banner, idx) in banners"
           :key="banner.id"
-          class="absolute inset-0 transition-opacity duration-700 group"
-          :class="idx === activeSlide ? 'opacity-100 z-10' : 'opacity-0 z-0'"
+          class="transition-opacity duration-700 group relative"
+          :class="idx === activeSlide ? 'opacity-100 z-10' : 'opacity-0 z-0 absolute inset-0'"
           @mouseenter="pauseSlider"
           @mouseleave="resumeSlider"
         >
           <img
             :src="banner.image_url"
             :alt="banner.title || 'Banner'"
-            class="absolute inset-0 w-full h-full pointer-events-none"
+            class="w-full h-auto block pointer-events-none"
             :style="{
-              objectFit: 'contain',
-              objectPosition: `${banner.crop_x ?? 50}% ${banner.crop_y ?? 50}%`,
               transform: `scale(${banner.crop_zoom || 1})`,
-              transformOrigin: 'center center',
+              transformOrigin: `${banner.crop_x ?? 50}% ${banner.crop_y ?? 50}%`,
             }"
           />
           <div class="absolute inset-0 bg-gradient-to-t from-black/70 via-black/30 to-transparent"></div>
@@ -528,7 +526,6 @@
           <div
             ref="cropBoxRef"
             class="relative w-full overflow-hidden rounded-xl bg-base-200 cursor-crosshair select-none"
-            style="aspect-ratio: 16/5;"
             @mousedown="onCropDragStart"
             @touchstart.prevent="onCropTouchStart"
             @wheel.prevent="onCropWheel"
@@ -537,12 +534,10 @@
             <img
               v-if="bannerModal.previewUrl"
               :src="bannerModal.previewUrl"
-              class="absolute inset-0 w-full h-full pointer-events-none"
+              class="w-full h-auto block pointer-events-none"
               :style="{
-                objectFit: 'contain',
-                objectPosition: `${bannerModal.crop_x}% ${bannerModal.crop_y}%`,
                 transform: `scale(${bannerModal.crop_zoom})`,
-                transformOrigin: 'center center',
+                transformOrigin: `${bannerModal.crop_x}% ${bannerModal.crop_y}%`,
               }"
               draggable="false"
             />
