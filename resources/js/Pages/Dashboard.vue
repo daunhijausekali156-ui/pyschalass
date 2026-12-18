@@ -58,8 +58,11 @@
           <img
             :src="banner.image_url"
             :alt="banner.title || 'Banner'"
-            class="w-full h-full object-cover"
-            :style="{ objectPosition: banner.image_position || 'center center' }"
+            class="w-full h-full object-cover pointer-events-none"
+            :style="{
+              transform: `scale(${banner.crop_zoom || 1}) translate(${((banner.crop_x ?? 50) - 50) * -1}%, ${((banner.crop_y ?? 50) - 50) * -1}%)`,
+              transformOrigin: 'center center',
+            }"
           />
           <div class="absolute inset-0 bg-gradient-to-t from-black/70 via-black/30 to-transparent"></div>
           <div class="absolute bottom-0 left-0 right-0 p-5 z-10">
@@ -514,18 +517,64 @@
           <h3 class="font-black text-base">{{ bannerModal.id ? 'Edit Slide' : 'Add Slide' }}</h3>
           <button type="button" class="btn btn-sm btn-circle btn-ghost" @click="closeBannerModal">✕</button>
         </div>
-        <!-- Image preview / picker -->
-        <div
-          class="relative w-full h-40 rounded-xl overflow-hidden bg-base-200 flex items-center justify-center cursor-pointer"
-          @click="triggerImagePick"
-        >
-          <img v-if="bannerModal.previewUrl" :src="bannerModal.previewUrl" class="w-full h-full object-cover" :style="{ objectPosition: bannerModal.image_position || 'center center' }" alt="Preview" />
-          <div v-else class="text-center text-xs text-base-content/50">
-            <v-icon name="hi-photograph" class="w-8 h-8 mx-auto mb-1" />
-            <span>Click to choose image</span>
+
+        <!-- Crop editor — same 16:5 aspect ratio as slider -->
+        <div>
+          <label class="text-xs font-bold uppercase tracking-wider text-base-content/60 block mb-1.5">
+            {{ bannerModal.previewUrl ? 'Drag to reposition · Scroll to zoom' : 'Click to choose image' }}
+          </label>
+          <div
+            ref="cropBoxRef"
+            class="relative w-full overflow-hidden rounded-xl bg-base-200 cursor-crosshair select-none"
+            style="aspect-ratio: 16/5;"
+            @mousedown="onCropDragStart"
+            @touchstart.prevent="onCropTouchStart"
+            @wheel.prevent="onCropWheel"
+            @click="!bannerModal.previewUrl && triggerImagePick()"
+          >
+            <img
+              v-if="bannerModal.previewUrl"
+              :src="bannerModal.previewUrl"
+              class="absolute inset-0 w-full h-full object-cover pointer-events-none"
+              :style="{
+                transform: `scale(${bannerModal.crop_zoom}) translate(${((bannerModal.crop_x) - 50) * -1}%, ${((bannerModal.crop_y) - 50) * -1}%)`,
+                transformOrigin: 'center center',
+              }"
+              draggable="false"
+            />
+            <div v-else class="absolute inset-0 flex flex-col items-center justify-center gap-2 text-base-content/40">
+              <v-icon name="hi-photograph" class="w-10 h-10" />
+              <span class="text-xs font-medium">Click to choose image</span>
+            </div>
+            <!-- Change image button overlay -->
+            <button
+              v-if="bannerModal.previewUrl"
+              type="button"
+              class="absolute bottom-2 right-2 btn btn-xs bg-black/50 border-0 text-white hover:bg-black/70 gap-1"
+              @click.stop="triggerImagePick"
+            >
+              <v-icon name="hi-photograph" class="w-3 h-3" />
+              Change
+            </button>
           </div>
           <input ref="bannerFileInput" type="file" accept="image/*" class="hidden" @change="onBannerFileChange" />
         </div>
+
+        <!-- Zoom slider -->
+        <div v-if="bannerModal.previewUrl">
+          <div class="flex items-center gap-3">
+            <span class="text-xs text-base-content/50 font-bold">－</span>
+            <input
+              type="range"
+              min="1" max="3" step="0.05"
+              v-model.number="bannerModal.crop_zoom"
+              class="range range-xs range-primary flex-1"
+            />
+            <span class="text-xs text-base-content/50 font-bold">＋</span>
+          </div>
+          <p class="text-xs text-base-content/40 text-center mt-0.5">Zoom: {{ bannerModal.crop_zoom.toFixed(2) }}×</p>
+        </div>
+
         <!-- Title -->
         <div>
           <label class="text-xs font-bold uppercase tracking-wider text-base-content/60">Title</label>
@@ -540,26 +589,6 @@
         <div>
           <label class="text-xs font-bold uppercase tracking-wider text-base-content/60">Sort order</label>
           <input v-model.number="bannerModal.sort_order" type="number" min="0" class="input input-bordered w-full mt-1 text-sm" placeholder="0" />
-        </div>
-        <!-- Image Position -->
-        <div>
-          <label class="text-xs font-bold uppercase tracking-wider text-base-content/60 block mb-2">Image Position</label>
-          <div class="grid grid-cols-3 gap-1.5 w-fit mx-auto">
-            <button
-              v-for="pos in positionOptions"
-              :key="pos.value"
-              type="button"
-              @click="bannerModal.image_position = pos.value"
-              :title="pos.label"
-              class="w-10 h-10 rounded-lg border-2 transition-all flex items-center justify-center text-xs"
-              :class="bannerModal.image_position === pos.value
-                ? 'border-primary bg-primary/20 text-primary'
-                : 'border-base-300 bg-base-200 text-base-content/40 hover:border-primary/50'"
-            >
-              <span class="text-[10px] font-bold leading-none text-center">{{ pos.icon }}</span>
-            </button>
-          </div>
-          <p class="text-xs text-base-content/40 text-center mt-1">{{ positionOptions.find(p => p.value === bannerModal.image_position)?.label || 'Center' }}</p>
         </div>
         <!-- Action buttons -->
         <div class="flex gap-2 pt-2">
@@ -645,18 +674,7 @@ function goToSlide(idx) {
 
 // ─── Admin banner modal ───────────────────────────────────────────────────────
 const bannerFileInput = ref(null);
-
-const positionOptions = [
-  { value: 'left top',      label: 'Top Left',     icon: '↖' },
-  { value: 'center top',    label: 'Top Center',   icon: '↑' },
-  { value: 'right top',     label: 'Top Right',    icon: '↗' },
-  { value: 'left center',   label: 'Middle Left',  icon: '←' },
-  { value: 'center center', label: 'Center',       icon: '⊙' },
-  { value: 'right center',  label: 'Middle Right', icon: '→' },
-  { value: 'left bottom',   label: 'Bottom Left',  icon: '↙' },
-  { value: 'center bottom', label: 'Bottom Center',icon: '↓' },
-  { value: 'right bottom',  label: 'Bottom Right', icon: '↘' },
-];
+const cropBoxRef = ref(null);
 
 const bannerModal = ref({
   open: false,
@@ -678,7 +696,9 @@ function openAddModal() {
     title: '',
     caption: '',
     sort_order: props.banners.length,
-    image_position: 'center center',
+    crop_x: 50,
+    crop_y: 50,
+    crop_zoom: 1,
     saving: false,
   };
 }
@@ -692,7 +712,9 @@ function openEditModal(banner) {
     title: banner.title || '',
     caption: banner.caption || '',
     sort_order: banner.sort_order ?? 0,
-    image_position: banner.image_position || 'center center',
+    crop_x: banner.crop_x ?? 50,
+    crop_y: banner.crop_y ?? 50,
+    crop_zoom: banner.crop_zoom ?? 1,
     saving: false,
   };
 }
@@ -719,7 +741,9 @@ function saveBanner() {
   data.append('title', bannerModal.value.title || '');
   data.append('caption', bannerModal.value.caption || '');
   data.append('sort_order', String(bannerModal.value.sort_order ?? 0));
-  data.append('image_position', bannerModal.value.image_position || 'center center');
+  data.append('crop_x',    String(bannerModal.value.crop_x    ?? 50));
+  data.append('crop_y',    String(bannerModal.value.crop_y    ?? 50));
+  data.append('crop_zoom', String(bannerModal.value.crop_zoom ?? 1));
 
   if (bannerModal.value.id) {
     router.post(`/dashboard-banners/${bannerModal.value.id}`, data, {
@@ -743,6 +767,78 @@ function deleteBanner(id) {
     onSuccess: () => { bannerModal.value.open = false; },
     onFinish: () => { bannerModal.value.saving = false; },
   });
+}
+
+// ─── Crop drag logic ──────────────────────────────────────────────────────────
+let _cropDragging = false;
+let _cropLastX = 0;
+let _cropLastY = 0;
+
+function onCropDragStart(e) {
+  if (!bannerModal.value.previewUrl) return;
+  _cropDragging = true;
+  _cropLastX = e.clientX;
+  _cropLastY = e.clientY;
+  window.addEventListener('mousemove', onCropDragMove);
+  window.addEventListener('mouseup', onCropDragEnd);
+}
+
+function onCropDragMove(e) {
+  if (!_cropDragging) return;
+  const box = cropBoxRef.value;
+  if (!box) return;
+  const rect = box.getBoundingClientRect();
+  const sensitivity = 50 / bannerModal.value.crop_zoom;
+  const dx = ((e.clientX - _cropLastX) / rect.width)  * sensitivity;
+  const dy = ((e.clientY - _cropLastY) / rect.height) * sensitivity;
+  _cropLastX = e.clientX;
+  _cropLastY = e.clientY;
+  bannerModal.value.crop_x = Math.max(0, Math.min(100, bannerModal.value.crop_x - dx));
+  bannerModal.value.crop_y = Math.max(0, Math.min(100, bannerModal.value.crop_y - dy));
+}
+
+function onCropDragEnd() {
+  _cropDragging = false;
+  window.removeEventListener('mousemove', onCropDragMove);
+  window.removeEventListener('mouseup', onCropDragEnd);
+}
+
+function onCropTouchStart(e) {
+  if (!bannerModal.value.previewUrl) return;
+  const t = e.touches[0];
+  _cropDragging = true;
+  _cropLastX = t.clientX;
+  _cropLastY = t.clientY;
+  window.addEventListener('touchmove', onCropTouchMove, { passive: false });
+  window.addEventListener('touchend', onCropTouchEnd);
+}
+
+function onCropTouchMove(e) {
+  e.preventDefault();
+  if (!_cropDragging) return;
+  const box = cropBoxRef.value;
+  if (!box) return;
+  const t = e.touches[0];
+  const rect = box.getBoundingClientRect();
+  const sensitivity = 50 / bannerModal.value.crop_zoom;
+  const dx = ((t.clientX - _cropLastX) / rect.width)  * sensitivity;
+  const dy = ((t.clientY - _cropLastY) / rect.height) * sensitivity;
+  _cropLastX = t.clientX;
+  _cropLastY = t.clientY;
+  bannerModal.value.crop_x = Math.max(0, Math.min(100, bannerModal.value.crop_x - dx));
+  bannerModal.value.crop_y = Math.max(0, Math.min(100, bannerModal.value.crop_y - dy));
+}
+
+function onCropTouchEnd() {
+  _cropDragging = false;
+  window.removeEventListener('touchmove', onCropTouchMove);
+  window.removeEventListener('touchend', onCropTouchEnd);
+}
+
+function onCropWheel(e) {
+  if (!bannerModal.value.previewUrl) return;
+  const delta = e.deltaY > 0 ? -0.1 : 0.1;
+  bannerModal.value.crop_zoom = Math.max(1, Math.min(3, +(bannerModal.value.crop_zoom + delta).toFixed(2)));
 }
 // ─────────────────────────────────────────────────────────────────────────────
 

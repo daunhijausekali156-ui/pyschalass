@@ -8,7 +8,9 @@ class DashboardBanner extends Model
 {
     protected $fillable = [
         'image_path',
-        'image_position',
+        'crop_x',
+        'crop_y',
+        'crop_zoom',
         'title',
         'caption',
         'sort_order',
@@ -18,6 +20,9 @@ class DashboardBanner extends Model
     protected $casts = [
         'is_active'  => 'boolean',
         'sort_order' => 'integer',
+        'crop_x'     => 'float',
+        'crop_y'     => 'float',
+        'crop_zoom'  => 'float',
     ];
 
     public function scopeActive($query)

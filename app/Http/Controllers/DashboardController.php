@@ -36,13 +36,15 @@ class DashboardController extends Controller
         $banners = DashboardBanner::active()
             ->get()
             ->map(fn ($b) => [
-                'id'             => $b->id,
-                'image_url'      => $b->image_url,
-                'image_position' => $b->image_position ?? 'center center',
-                'title'          => $b->title,
-                'caption'        => $b->caption,
-                'sort_order'     => $b->sort_order,
-                'is_active'      => $b->is_active,
+                'id'         => $b->id,
+                'image_url'  => $b->image_url,
+                'crop_x'     => $b->crop_x    ?? 50,
+                'crop_y'     => $b->crop_y    ?? 50,
+                'crop_zoom'  => $b->crop_zoom ?? 1,
+                'title'      => $b->title,
+                'caption'    => $b->caption,
+                'sort_order' => $b->sort_order,
+                'is_active'  => $b->is_active,
             ]);
 
         return Inertia::render('Dashboard', compact(
