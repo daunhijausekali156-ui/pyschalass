@@ -525,7 +525,7 @@
           </label>
           <div
             ref="cropBoxRef"
-            class="relative w-full overflow-hidden rounded-xl bg-base-200 cursor-crosshair select-none"
+            class="relative w-full overflow-hidden rounded-xl bg-base-200 cursor-crosshair select-none min-h-[120px]"
             @mousedown="onCropDragStart"
             @touchstart.prevent="onCropTouchStart"
             @wheel.prevent="onCropWheel"
