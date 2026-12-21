@@ -68,6 +68,66 @@ class SportBranchController extends Controller
         return redirect()->route('sport-branches.index');
     }
 
+    /**
+     * Resolve the query string of the referer (the list page the request was
+     * sent from), keeping only the filters the index route understands.
+     */
+    private function refererQuery(Request $request): array
+    {
+        $referer = $request->headers->get('referer');
+
+        if (!$referer) {
+            return [];
+        }
+
+        parse_str((string) (parse_url($referer, PHP_URL_QUERY) ?? ''), $query);
+
+        $keep = ['page', 'search', 'per_page'];
+
+        return collect($query)->only($keep)->filter(fn ($value) => $value !== '')->all();
+    }
+
+    /**
+     * Compute the page number where the most recently created sport branch
+     * appears, using the same scoping, search filter, and per-page value as
+     * index(). New branches have the highest id and the list is sorted by id
+     * ascending, so they always land on the last page.
+     */
+    private function resolveLastPage(Request $request, array $query): int
+    {
+        $perPage = min(max((int) ($query['per_page'] ?? $request->input('per_page', 10)), 5), 100);
+        $user = auth()->user();
+
+        $branchQuery = SportBranch::query();
+
+        if ($user && $user->role === UserRole::Officer->value) {
+            $branchQuery->where('user_id', $user->id);
+        }
+
+        if ($search = $query['search'] ?? $request->input('search')) {
+            $branchQuery->where(function ($q) use ($search) {
+                $q->where('name', 'like', "%{$search}%")
+                  ->orWhere('description', 'like', "%{$search}%");
+            });
+        }
+
+        return max(1, (int) ceil($branchQuery->count() / $perPage));
+    }
+
+    /**
+     * Redirect back to the list, keeping the filters the user was looking at
+     * and landing on the page that shows the newly created branch: the last
+     * page, or the referer's page when it is even further along.
+     */
+    private function redirectToSportBranches(Request $request, string $message)
+    {
+        $params = $this->refererQuery($request);
+        $params['page'] = max((int) ($params['page'] ?? 0), $this->resolveLastPage($request, $params));
+
+        return redirect()->route('sport-branches.index', $params)
+            ->with('success', $message);
+    }
+
     public function store(StoreSportBranchRequest $request)
     {
         $data = $request->validated();
@@ -75,8 +135,7 @@ class SportBranchController extends Controller
 
         SportBranch::create($data);
 
-        return redirect()->route('sport-branches.index')
-            ->with('success', 'Sport branch created successfully.');
+        return $this->redirectToSportBranches($request, 'Sport branch created successfully.');
     }
 
     public function edit(SportBranch $sportBranch)
@@ -104,7 +163,7 @@ class SportBranchController extends Controller
             abort(403, 'Unauthorized access to this sport branch.');
         }
 
-        return DB::transaction(function () use ($sportBranch, $user) {
+        return DB::transaction(function () use ($sportBranch, $user, $request) {
             $newSportBranch = $sportBranch->replicate();
             $newSportBranch->user_id = $user->id ?? auth()->id();
             
@@ -146,8 +205,7 @@ class SportBranchController extends Controller
                 $newBenchmark->save();
             }
 
-            return redirect()->route('sport-branches.index')
-                ->with('success', 'Sport branch and its indicators duplicated successfully.');
+            return $this->redirectToSportBranches($request, 'Sport branch and its indicators duplicated successfully.');
         });
     }
 

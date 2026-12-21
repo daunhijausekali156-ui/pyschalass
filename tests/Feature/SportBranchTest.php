@@ -45,12 +45,14 @@ class SportBranchTest extends TestCase
 
     public function test_store_creates_sport_branch(): void
     {
-        $response = $this->actingAs($this->admin)->post('/sport-branches', [
-            'name' => 'Renang',
-            'description' => 'Olahraga renang',
-        ]);
+        $response = $this->actingAs($this->admin)
+            ->from('/sport-branches?page=3&search=renang')
+            ->post('/sport-branches', [
+                'name' => 'Renang',
+                'description' => 'Olahraga renang',
+            ]);
 
-        $response->assertRedirect('/sport-branches');
+        $response->assertRedirect('/sport-branches?page=3&search=renang');
         $this->assertDatabaseHas('sport_branches', ['name' => 'Renang']);
     }
 
@@ -129,9 +131,11 @@ class SportBranchTest extends TestCase
             'calculation_method' => 'BEST',
         ]);
 
-        $response = $this->actingAs($this->admin)->post("/sport-branches/{$branch->id}/duplicate");
+        $response = $this->actingAs($this->admin)
+            ->from('/sport-branches?page=3&search=atletik')
+            ->post("/sport-branches/{$branch->id}/duplicate");
 
-        $response->assertRedirect('/sport-branches');
+        $response->assertRedirect('/sport-branches?page=3&search=atletik');
         
         $this->assertDatabaseHas('sport_branches', ['name' => 'Atletik - copy', 'description' => 'Olahraga atletik']);
         $newBranch = SportBranch::where('name', 'Atletik - copy')->first();
