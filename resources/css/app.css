@@ -291,7 +291,27 @@ body,
     --vs-outline-color: rgba(75, 140, 255, 0.78);
 }
 
-/* Global Form Inputs Visibility fixes */
+/* Force vue3-select-component selected value text to be visible */
+[data-theme="koni-prestasi"] .v3s__selected-options,
+[data-theme="koni-prestasi"] .v3s__single-value,
+[data-theme="koni-prestasi"] .v3s__input-container,
+[data-theme="koni-prestasi"] .v3s__input,
+[data-theme="koni-prestasi"] .v3s__placeholder,
+[data-theme="koni-prestasi"] [class*="v3s__"],
+[data-theme="koni-prestasi"] [class*="select__single"],
+[data-theme="koni-prestasi"] [class*="select__value"] {
+    color: #eef4ff !important;
+}
+
+/* Native select text color fix */
+[data-theme="koni-prestasi"] select {
+    color: #eef4ff !important;
+}
+
+[data-theme="koni-prestasi"] select option {
+    background-color: #0c1527 !important;
+    color: #eef4ff !important;
+}
 input[type="text"]::-webkit-input-placeholder {
     color: #ffffff;
 }
