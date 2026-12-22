@@ -2,7 +2,7 @@
   <div class="drawer lg:drawer-open min-h-screen bg-base-200 font-sans antialiased">
     <input id="my-drawer-4" type="checkbox" v-model="drawerOpen" class="drawer-toggle inline" />
     
-    <div class="drawer-content flex flex-col min-h-screen">
+    <div class="drawer-content flex flex-col min-h-screen lg:pl-64">
       <!-- Navbar -->
       <nav class="navbar shell-nav w-full border-b px-4 shadow-xs">
         <label for="my-drawer-4" aria-label="toggle sidebar" class="btn btn-square btn-outline drawer-button cursor-pointer">
