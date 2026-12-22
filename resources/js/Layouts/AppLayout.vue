@@ -55,7 +55,7 @@
     </div>
 
     <!-- Drawer Side -->
-    <div class="drawer-side is-drawer-close:overflow-visible z-40">
+    <div class="drawer-side is-drawer-close:overflow-visible z-40 is-drawer-open:w-64 is-drawer-close:w-14">
       <label for="my-drawer-4" aria-label="close sidebar" class="drawer-overlay"></label>
       <div class="flex min-h-full flex-col items-start bg-base-100 border-r border-base-300 is-drawer-close:w-14 is-drawer-open:w-64 transition-all duration-300 shadow-sm">
         
