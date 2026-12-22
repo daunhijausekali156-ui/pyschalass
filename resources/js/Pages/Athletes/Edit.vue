@@ -364,7 +364,7 @@ const SESSION_PALETTE = ['#FF6B35', '#06A77D', '#2563EB', '#7C3AED', '#DB2777', 
 
 // Folder switching
 const urlParams = new URLSearchParams(window.location.search);
-const activeFolderId = ref(urlParams.get('folder_id') ? Number(urlParams.get('folder_id')) : (props.athlete.folders?.[0]?.id || ''));
+const activeFolderId = ref(urlParams.get('folder_id') ? Number(urlParams.get('folder_id')) : (props.athlete.folders?.[0]?.id ? Number(props.athlete.folders[0].id) : ''));
 
 function computeSessions(existingSessions, existingAnthro, existingTrials) {
   const sessions = {};
@@ -407,7 +407,7 @@ function computeSessions(existingSessions, existingAnthro, existingTrials) {
 const initialSessions = computeSessions(props.existingSessions, props.existingAnthro, props.existingTrials);
 
 const form = useForm({
-  sport_branch_id: props.athlete.sport_branch_id || '',
+  sport_branch_id: props.athlete.sport_branch_id ? Number(props.athlete.sport_branch_id) : '',
   folder_id: activeFolderId.value,
   original_folder_id: activeFolderId.value,
   athlete_number: props.athlete.athlete_number || '',

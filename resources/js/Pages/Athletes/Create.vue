@@ -467,7 +467,7 @@ const form = useForm({
 const defaultAthlete = props.existingAthletes[0];
 const existingAthleteOptions = ref(defaultAthlete ? [{
   label: `[${defaultAthlete.athlete_number}] ${defaultAthlete.name} - (${defaultAthlete.sport_branch?.name || 'Sport Branch'})`,
-  value: defaultAthlete.id
+  value: Number(defaultAthlete.id)
 }] : []);
 
 function mergeInitialOptions(fetchedOptions, selectedValue, allItems, labelKey = 'name') {
@@ -564,8 +564,8 @@ watch(selectedAthleteId, (newId) => {
   if (athleteMode.value === 'existing' && newId) {
     const athlete = props.existingAthletes.find(a => a.id == newId);
     if (athlete) {
-      form.existing_athlete_id = athlete.id;
-      form.sport_branch_id = athlete.sport_branch_id;
+      form.existing_athlete_id = Number(athlete.id);
+      form.sport_branch_id = athlete.sport_branch_id ? Number(athlete.sport_branch_id) : '';
       form.athlete_number = athlete.athlete_number;
       form.name = athlete.name;
       form.gender = athlete.gender;
@@ -584,16 +584,16 @@ watch(athleteMode, (newMode) => {
     form.gender = 'M';
     form.date_of_birth = '';
     form.event_number = '';
-    form.sport_branch_id = props.sportBranches[0]?.id || '';
+    form.sport_branch_id = props.sportBranches[0]?.id ? Number(props.sportBranches[0].id) : '';
   } else {
     if (props.existingAthletes && props.existingAthletes.length > 0) {
-      selectedAthleteId.value = props.existingAthletes[0].id;
+      selectedAthleteId.value = Number(props.existingAthletes[0].id);
     }
   }
 }, { immediate: true });
 
 const defaultBranch = props.sportBranches[0];
-const sportBranchOptions = ref(defaultBranch ? [{ label: defaultBranch.name, value: defaultBranch.id }] : []);
+const sportBranchOptions = ref(defaultBranch ? [{ label: defaultBranch.name, value: Number(defaultBranch.id) }] : []);
 const folderOptions = ref([]);
 
 
@@ -837,7 +837,7 @@ async function submitInlineFolder() {
     const response = await http.post('/api/folders', { name: newFolderName.value.trim() });
     if (response.success && response.folder) {
       localFolders.value.push(response.folder);
-      form.folder_id = response.folder.id;
+      form.folder_id = Number(response.folder.id);
       showInlineFolderModal.value = false;
       newFolderName.value = '';
       newFolderError.value = '';
