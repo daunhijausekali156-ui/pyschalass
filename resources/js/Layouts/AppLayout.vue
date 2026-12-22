@@ -2,7 +2,7 @@
   <div class="drawer lg:drawer-open min-h-screen bg-base-200 font-sans antialiased">
     <input id="my-drawer-4" type="checkbox" v-model="drawerOpen" class="drawer-toggle inline" />
     
-    <div class="drawer-content flex flex-col min-h-screen" :style="{ paddingLeft: isLargeScreen ? (drawerOpen ? '256px' : '56px') : '0px' }">
+    <div class="drawer-content flex flex-col min-h-screen" :class="[isLg ? (drawerOpen ? 'pl-64' : 'pl-14') : '']">
       <!-- Navbar -->
       <nav class="navbar shell-nav w-full border-b px-4 shadow-xs">
         <label for="my-drawer-4" aria-label="toggle sidebar" class="btn btn-square btn-outline drawer-button cursor-pointer">
@@ -55,9 +55,9 @@
     </div>
 
     <!-- Drawer Side -->
-    <div class="drawer-side is-drawer-close:overflow-visible z-40 is-drawer-open:w-64 is-drawer-close:w-14">
+    <div class="drawer-side is-drawer-close:overflow-visible z-40 w-64 is-drawer-open:w-64 is-drawer-close:w-14">
       <label for="my-drawer-4" aria-label="close sidebar" class="drawer-overlay"></label>
-      <div class="flex min-h-full flex-col items-start bg-base-100 border-r border-base-300 is-drawer-close:w-14 is-drawer-open:w-64 transition-all duration-300 shadow-sm">
+      <div class="flex min-h-full flex-col items-start bg-base-100 border-r border-base-300 is-drawer-close:w-14 is-drawer-open:w-64 transition-all duration-300 shadow-sm overflow-y-auto">
         
         <!-- Sidebar Brand Header -->
         <div class="p-4 w-full border-b border-base-300 flex items-center shrink-0">
@@ -124,7 +124,7 @@
 </template>
 
 <script setup>
-import { ref, computed, onMounted, onUnmounted } from 'vue';
+import { ref, computed, watch, onMounted, onUnmounted } from 'vue';
 import { Link, usePage } from '@inertiajs/vue3';
 import axios from 'axios';
 import PhysicalScoreLogo from '@/Components/PhysicalScoreLogo.vue';
@@ -136,12 +136,11 @@ const page = usePage();
 const trashCount = computed(() => page.props.trashCount ?? 0);
 
 const drawerOpen = ref(typeof window !== 'undefined' ? localStorage.getItem('sidebar_open') !== 'false' : true);
-const isLargeScreen = ref(typeof window !== 'undefined' ? window.innerWidth >= 1024 : true);
 
-if (typeof window !== 'undefined') {
-  const onResize = () => { isLargeScreen.value = window.innerWidth >= 1024; };
-  window.addEventListener('resize', onResize);
-}
+const isLg = ref(typeof window !== 'undefined' ? window.innerWidth >= 1024 : true);
+function handleResize() { isLg.value = window.innerWidth >= 1024; }
+
+watch(drawerOpen, val => localStorage.setItem('sidebar_open', String(val)));
 
 const currentUrl = computed(() => page.url || '');
 function isRouteActive(item) {
@@ -176,11 +175,13 @@ onMounted(() => {
   // Run heartbeat every 10 minutes
   heartbeatInterval = setInterval(sendHeartbeat, 10 * 60 * 1000);
   document.addEventListener('visibilitychange', handleVisibilityChange);
+  window.addEventListener('resize', handleResize);
 });
 
 onUnmounted(() => {
   if (heartbeatInterval) clearInterval(heartbeatInterval);
   document.removeEventListener('visibilitychange', handleVisibilityChange);
+  window.removeEventListener('resize', handleResize);
 });
 
 const navItems = [
