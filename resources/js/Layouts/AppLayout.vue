@@ -2,7 +2,7 @@
   <div class="drawer lg:drawer-open min-h-screen bg-base-200 font-sans antialiased">
     <input id="my-drawer-4" type="checkbox" v-model="drawerOpen" class="drawer-toggle inline" />
     
-    <div class="drawer-content flex flex-col min-h-screen" :style="isLg ? { paddingLeft: drawerOpen ? '256px' : '56px' } : {}">
+    <div class="drawer-content flex flex-col min-h-screen">
       <!-- Navbar -->
       <nav class="navbar shell-nav w-full border-b px-4 shadow-xs">
         <label for="my-drawer-4" aria-label="toggle sidebar" class="btn btn-square btn-outline drawer-button cursor-pointer">
@@ -55,7 +55,7 @@
     </div>
 
     <!-- Drawer Side -->
-    <div class="drawer-side is-drawer-close:overflow-visible z-40" :style="isLg ? { width: drawerOpen ? '256px' : '56px' } : {}">
+    <div class="drawer-side is-drawer-close:overflow-visible z-40">
       <label for="my-drawer-4" aria-label="close sidebar" class="drawer-overlay"></label>
       <div class="flex min-h-full flex-col items-start bg-base-100 border-r border-base-300 is-drawer-close:w-14 is-drawer-open:w-64 transition-all duration-300 shadow-sm overflow-y-auto">
         
