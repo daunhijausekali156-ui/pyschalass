@@ -436,16 +436,16 @@ const newFolderError = ref('');
 const sessionCount = ref(1);
 
 const athleteMode = ref('existing');
-const selectedAthleteId = ref('');
+const selectedAthleteId = ref(null);
 const selectedBranchData = ref(null);
 const isLoadingBranch = ref(false);
 
 const SESSION_PALETTE = ['#FF6B35', '#06A77D', '#2563EB', '#7C3AED', '#DB2777', '#D97706', '#059669', '#4F46E5'];
 
 const form = useForm({
-  existing_athlete_id: '',
-  sport_branch_id: '',
-  folder_id: '',
+  existing_athlete_id: null,
+  sport_branch_id: null,
+  folder_id: null,
   athlete_number: '',
   name: '',
   date_of_birth: '',
@@ -577,14 +577,14 @@ watch(selectedAthleteId, (newId) => {
 
 watch(athleteMode, (newMode) => {
   if (newMode === 'new') {
-    form.existing_athlete_id = '';
-    selectedAthleteId.value = '';
+    form.existing_athlete_id = null;
+    selectedAthleteId.value = null;
     form.athlete_number = '';
     form.name = '';
     form.gender = 'M';
     form.date_of_birth = '';
     form.event_number = '';
-    form.sport_branch_id = props.sportBranches[0]?.id ? Number(props.sportBranches[0].id) : '';
+    form.sport_branch_id = props.sportBranches[0]?.id ? Number(props.sportBranches[0].id) : null;
   } else {
     if (props.existingAthletes && props.existingAthletes.length > 0) {
       selectedAthleteId.value = Number(props.existingAthletes[0].id);
