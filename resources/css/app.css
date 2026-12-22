@@ -438,14 +438,6 @@ body {
     min-width: 0;
 }
 
-/* On large screens, push content right of the sidebar */
-@media (min-width: 960px) {
-    .drawer-content {
-        margin-left: 256px;
-        transition: margin-left 0.3s;
-    }
-}
-
 .shell-nav {
     min-height: 4.5rem;
     padding-inline: clamp(1rem, 2.5vw, 2.25rem);
