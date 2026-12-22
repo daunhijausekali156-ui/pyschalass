@@ -260,6 +260,37 @@ body,
     color: rgba(248, 250, 252, 0.4) !important;
 }
 
+/* Native select: ensure option elements are readable in dark theme */
+[data-theme="koni-prestasi"] select option {
+    background-color: #0c1527;
+    color: #eef4ff;
+}
+
+/* vue3-select-component: override default light-theme CSS variables for dark theme */
+[data-theme="koni-prestasi"] [data-assembled-select],
+[data-theme="koni-prestasi"] [data-select-popover] {
+    --vs-text-color: #eef4ff;
+    --vs-background-color: #0c1527;
+    --vs-border: 1px solid rgba(151, 177, 218, 0.22);
+    --vs-placeholder-color: #8394ae;
+    --vs-menu-background-color: #0c1527;
+    --vs-menu-border: 1px solid rgba(151, 177, 218, 0.22);
+    --vs-option-hover-background-color: rgba(104, 145, 207, 0.15);
+    --vs-option-focused-background-color: rgba(75, 140, 255, 0.18);
+    --vs-option-selected-background-color: rgba(75, 140, 255, 0.28);
+    --vs-option-selected-text-color: #eef4ff;
+    --vs-option-hover-text-color: #eef4ff;
+    --vs-option-focused-text-color: #eef4ff;
+    --vs-multi-value-background-color: rgba(75, 140, 255, 0.18);
+    --vs-multi-value-text-color: #eef4ff;
+    --vs-icon-color: #8394ae;
+    --vs-trailing-icon-color: #8394ae;
+    --vs-group-label-text-color: #8394ae;
+    --vs-separator-border-color: rgba(151, 177, 218, 0.22);
+    --vs-disabled-background-color: rgba(12, 21, 39, 0.5);
+    --vs-outline-color: rgba(75, 140, 255, 0.78);
+}
+
 /* Global Form Inputs Visibility fixes */
 input[type="text"]::-webkit-input-placeholder {
     color: #ffffff;
