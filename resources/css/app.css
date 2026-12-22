@@ -291,15 +291,27 @@ body,
     --vs-outline-color: rgba(75, 140, 255, 0.78);
 }
 
-/* Force vue3-select-component selected value text to be visible */
-[data-theme="koni-prestasi"] .v3s__selected-options,
-[data-theme="koni-prestasi"] .v3s__single-value,
-[data-theme="koni-prestasi"] .v3s__input-container,
-[data-theme="koni-prestasi"] .v3s__input,
-[data-theme="koni-prestasi"] .v3s__placeholder,
-[data-theme="koni-prestasi"] [class*="v3s__"],
-[data-theme="koni-prestasi"] [class*="select__single"],
-[data-theme="koni-prestasi"] [class*="select__value"] {
+/* Force Reka UI Select (used in Athletes/Create) selected value text to be visible */
+[data-theme="koni-prestasi"] [data-reka-select-trigger],
+[data-theme="koni-prestasi"] [data-reka-select-value],
+[data-theme="koni-prestasi"] [data-reka-select-viewport],
+[data-theme="koni-prestasi"] [data-reka-select-item],
+[data-theme="koni-prestasi"] [data-reka-collection-item],
+[data-theme="koni-prestasi"] button[role="combobox"],
+[data-theme="koni-prestasi"] [role="listbox"] *,
+[data-theme="koni-prestasi"] [role="option"] {
+    color: #eef4ff !important;
+}
+
+[data-theme="koni-prestasi"] [data-reka-select-content],
+[data-theme="koni-prestasi"] [data-reka-popper-content-wrapper] [role="listbox"] {
+    background-color: #0c1527 !important;
+    color: #eef4ff !important;
+    border: 1px solid rgba(151, 177, 218, 0.22) !important;
+}
+
+[data-theme="koni-prestasi"] [data-reka-select-item][data-highlighted] {
+    background-color: rgba(75, 140, 255, 0.18) !important;
     color: #eef4ff !important;
 }
 
