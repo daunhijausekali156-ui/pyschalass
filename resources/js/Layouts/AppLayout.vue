@@ -2,7 +2,7 @@
   <div class="drawer lg:drawer-open min-h-screen bg-base-200 font-sans antialiased">
     <input id="my-drawer-4" type="checkbox" v-model="drawerOpen" class="drawer-toggle inline" />
     
-    <div class="drawer-content flex flex-col min-h-screen lg:pl-64">
+    <div class="drawer-content flex flex-col min-h-screen" :style="{ paddingLeft: isLargeScreen ? (drawerOpen ? '256px' : '56px') : '0px' }">
       <!-- Navbar -->
       <nav class="navbar shell-nav w-full border-b px-4 shadow-xs">
         <label for="my-drawer-4" aria-label="toggle sidebar" class="btn btn-square btn-outline drawer-button cursor-pointer">
@@ -136,6 +136,12 @@ const page = usePage();
 const trashCount = computed(() => page.props.trashCount ?? 0);
 
 const drawerOpen = ref(typeof window !== 'undefined' ? localStorage.getItem('sidebar_open') !== 'false' : true);
+const isLargeScreen = ref(typeof window !== 'undefined' ? window.innerWidth >= 1024 : true);
+
+if (typeof window !== 'undefined') {
+  const onResize = () => { isLargeScreen.value = window.innerWidth >= 1024; };
+  window.addEventListener('resize', onResize);
+}
 
 const currentUrl = computed(() => page.url || '');
 function isRouteActive(item) {
