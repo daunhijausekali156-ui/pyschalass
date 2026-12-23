@@ -43,9 +43,10 @@
           {{ data.athlete.gender === 'M' ? 'Male' : 'Female' }}<template v-if="data.athlete.event_number"> - {{ data.athlete.event_number }}</template>
         </div>
       </div>
-      <div 
-          class="font-bold text-white uppercase text-right whitespace-nowrap shrink-0 mr-1" 
-          :style="{ fontSize: Math.max(8.5, 11 - Math.max(0, ((data.athlete.sport_branch?.name || data.athlete.sport_branch_name || '').length - 15) * 0.2)) + 'px' }"
+      <div
+          class="font-bold text-white uppercase text-right break-words ml-2 max-w-[55%]"
+          style="overflow-wrap: break-word; word-break: break-word;"
+          :style="{ fontSize: Math.max(8, 11 - Math.max(0, ((data.athlete.sport_branch?.name || data.athlete.sport_branch_name || '').length - 12) * 0.18)) + 'px' }"
         >
           {{ data.athlete.sport_branch?.name || data.athlete.sport_branch_name }}
       </div>
@@ -139,7 +140,7 @@
               <div class="text-[9.5px] font-bold leading-none" :style="{ color: getSessionColor(session, si) }">
                 {{ Number(data.session_scores[session.id].overall).toFixed(1) }}%
               </div>
-              <div class="text-[5px] font-bold text-slate-500 leading-none truncate max-w-[38px] mt-0.5">
+              <div class="text-[4.5px] font-bold text-slate-500 leading-[1.05] text-center w-full mt-0.5" style="overflow-wrap: break-word; word-break: break-word;">
                 {{ session.name }}
               </div>
             </div>

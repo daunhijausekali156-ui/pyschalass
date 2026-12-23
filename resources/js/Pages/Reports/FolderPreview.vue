@@ -48,7 +48,7 @@
             </div>
           </div>
 
-          <h2 class="text-lg font-bold text-[#0B2545] mb-1">
+          <h2 class="text-lg font-bold text-[#0B2545] mb-1 break-words leading-tight" style="overflow-wrap: break-word; word-break: break-word;">
             Folder Report - {{ data.folder?.name || 'Data Folder' }}
           </h2>
           <p class="text-[11px] text-slate-500 font-medium mb-4">
@@ -168,7 +168,9 @@
         <template v-for="pb in data.per_branch" :key="pb.branch.id">
           <!-- Main Branch Summary Page -->
           <div class="rpt" :style="{ width: paperStyles.w, minHeight: paperStyles.h }">
-            <h2 class="text-lg font-extrabold text-[#0B2545] mb-2">Sport Branch Summary: {{ pb.branch.name }}</h2>
+            <h2 class="text-lg font-extrabold text-[#0B2545] mb-2 break-words leading-tight" :style="{ fontSize: titleFontSize('Sport Branch Summary: ' + pb.branch.name) }">
+              Sport Branch Summary: {{ pb.branch.name }}
+            </h2>
             <p class="text-xs text-slate-600 font-semibold mb-4">
               Athletes tested: <b class="text-[#0B2545]">{{ pb.athlete_count }}</b> |
               Overall avg. performance score: <b class="text-[#0B2545]">{{ pb.avg_score ? pb.avg_score + '%' : '-' }}</b>
@@ -233,7 +235,9 @@
               class="rpt" 
               :style="{ width: paperStyles.w, minHeight: paperStyles.h }"
             >
-              <h2 class="text-lg font-extrabold text-[#0B2545] mb-2">Sport Branch Athlete List: {{ pb.branch.name }}</h2>
+              <h2 class="text-lg font-extrabold text-[#0B2545] mb-2 break-words leading-tight" :style="{ fontSize: titleFontSize('Sport Branch Athlete List: ' + pb.branch.name) }">
+                Sport Branch Athlete List: {{ pb.branch.name }}
+              </h2>
               <p class="text-xs text-slate-600 font-semibold mb-4">
                 Page {{ cIdx + 1 }} of {{ getBranchAthleteChunks(pb.athletes).length }} | Total {{ pb.athlete_count }} athletes
               </p>
@@ -325,6 +329,12 @@ const athleteScoreChunks = computed(() => {
   const capacity = calculatePageCapacity(dim.h, 22, 5.5, 28);
   return getBalancedChunks(props.data.athlete_scores || [], capacity, Math.min(6, Math.floor(capacity * 0.2)));
 });
+
+function titleFontSize(text) {
+  const len = (text || '').length;
+  const px = Math.max(12, 18 - Math.max(0, len - 38) * 0.22);
+  return px + 'px';
+}
 
 function getBranchAthleteChunks(athletes) {
   const dim = getPaperDimensions(paperSize.value, paperOrientation.value);
