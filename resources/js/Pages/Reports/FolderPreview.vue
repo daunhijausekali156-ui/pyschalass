@@ -101,19 +101,19 @@
                 <td class="py-2 px-3 font-bold text-[#0B2545]">{{ pb.branch.name }}</td>
                 <td class="py-2 px-3 text-center">{{ pb.athlete_count }}</td>
                 <td class="py-2 px-3 text-center">
-                  <div class="flex items-center justify-center gap-1.5">
-                    <div v-if="pb.avg_score !== null" class="w-8 h-2 bg-slate-100 rounded-full overflow-hidden border border-slate-200/60 shrink-0">
-                      <div class="h-full rounded-full transition-all" :style="{ width: Math.min(Math.max(pb.avg_score, 0), 100) + '%', backgroundColor: getScoreColor(pb.avg_score) }"></div>
-                    </div>
-                    <span :style="{ color: getScoreColor(pb.avg_score) }" class="font-extrabold">{{ pb.avg_score ? pb.avg_score + '%' : '-' }}</span>
+                  <div style="display:flex; align-items:center; justify-content:center; gap:4px; line-height:1;">
+                    <span style="display:inline-block; width:32px; height:6px; background:#EDF1F6; border-radius:9999px; overflow:hidden; flex-shrink:0; vertical-align:middle;">
+                      <span style="display:block; height:100%; border-radius:9999px;" :style="{ width: Math.min(Math.max(pb.avg_score, 0), 100) + '%', backgroundColor: getScoreColor(pb.avg_score) }"></span>
+                    </span>
+                    <span style="display:inline-block; width:36px; text-align:left; vertical-align:middle; line-height:1;" class="font-extrabold" :style="{ color: getScoreColor(pb.avg_score) }">{{ pb.avg_score ? pb.avg_score + '%' : '-' }}</span>
                   </div>
                 </td>
                 <td class="py-2 px-3 text-center">
-                  <div class="flex items-center justify-center gap-1.5">
-                    <div v-if="pb.best_score !== null" class="w-8 h-2 bg-slate-100 rounded-full overflow-hidden border border-slate-200/60 shrink-0">
-                      <div class="h-full rounded-full transition-all" :style="{ width: Math.min(Math.max(pb.best_score, 0), 100) + '%', backgroundColor: getScoreColor(pb.best_score) }"></div>
-                    </div>
-                    <span :style="{ color: getScoreColor(pb.best_score) }" class="font-extrabold">{{ pb.best_score ? pb.best_score + '%' : '-' }}</span>
+                  <div style="display:flex; align-items:center; justify-content:center; gap:4px; line-height:1;">
+                    <span style="display:inline-block; width:32px; height:6px; background:#EDF1F6; border-radius:9999px; overflow:hidden; flex-shrink:0; vertical-align:middle;">
+                      <span style="display:block; height:100%; border-radius:9999px;" :style="{ width: Math.min(Math.max(pb.best_score, 0), 100) + '%', backgroundColor: getScoreColor(pb.best_score) }"></span>
+                    </span>
+                    <span style="display:inline-block; width:36px; text-align:left; vertical-align:middle; line-height:1;" class="font-extrabold" :style="{ color: getScoreColor(pb.best_score) }">{{ pb.best_score ? pb.best_score + '%' : '-' }}</span>
                   </div>
                 </td>
                 <td class="py-2 px-3">{{ pb.best_athlete?.name || '-' }}</td>
@@ -151,11 +151,11 @@
                 <td class="py-2 px-3">{{ as.athlete.sport_branch?.name || as.athlete.sport_branch_name }}</td>
                 <td class="py-2 px-3">{{ as.athlete.gender === 'M' ? 'Male' : 'Female' }}</td>
                 <td class="py-2 px-3 text-center">
-                  <div class="flex items-center justify-center gap-1.5">
-                    <div v-if="as.overall_score !== null" class="w-8 h-2 bg-slate-100 rounded-full overflow-hidden border border-slate-200/60 shrink-0">
-                      <div class="h-full rounded-full transition-all" :style="{ width: Math.min(Math.max(as.overall_score, 0), 100) + '%', backgroundColor: getScoreColor(as.overall_score) }"></div>
-                    </div>
-                    <span :style="{ color: getScoreColor(as.overall_score) }" class="font-extrabold">{{ as.overall_score ? as.overall_score + '%' : '-' }}</span>
+                  <div style="display:flex; align-items:center; justify-content:center; gap:4px; line-height:1;">
+                    <span style="display:inline-block; width:32px; height:6px; background:#EDF1F6; border-radius:9999px; overflow:hidden; flex-shrink:0; vertical-align:middle;">
+                      <span class="h-full rounded-full transition-all" style="display:block; height:100%; border-radius:9999px;" :style="{ width: Math.min(Math.max(as.overall_score, 0), 100) + '%', backgroundColor: getScoreColor(as.overall_score) }"></span>
+                    </span>
+                    <span :style="{ color: getScoreColor(as.overall_score) }" style="display:inline-block; width:36px; text-align:left; vertical-align:middle; line-height:1;" class="font-extrabold">{{ as.overall_score ? as.overall_score + '%' : '-' }}</span>
                   </div>
                 </td>
                 <td class="py-2 px-3">{{ as.bmi_category || '-' }}</td>
@@ -211,11 +211,11 @@
                     <td class="py-2 px-3 font-bold text-[#0B2545]">{{ as.athlete.name }}</td>
                     <td class="py-2 px-3">{{ as.athlete.gender === 'M' ? 'Male' : 'Female' }}</td>
                     <td class="py-2 px-3 text-center">
-                      <div class="flex items-center justify-center gap-1.5">
-                        <div v-if="as.overall_score !== null" class="w-8 h-2 bg-slate-100 rounded-full overflow-hidden border border-slate-200/60 shrink-0">
-                          <div class="h-full rounded-full transition-all" :style="{ width: Math.min(Math.max(as.overall_score, 0), 100) + '%', backgroundColor: getScoreColor(as.overall_score) }"></div>
-                        </div>
-                        <span :style="{ color: getScoreColor(as.overall_score) }" class="font-extrabold">{{ as.overall_score ? as.overall_score + '%' : '-' }}</span>
+                      <div style="display:flex; align-items:center; justify-content:center; gap:4px; line-height:1;">
+                        <span style="display:inline-block; width:32px; height:6px; background:#EDF1F6; border-radius:9999px; overflow:hidden; flex-shrink:0; vertical-align:middle;">
+                          <span style="display:block; height:100%; border-radius:9999px;" :style="{ width: Math.min(Math.max(as.overall_score, 0), 100) + '%', backgroundColor: getScoreColor(as.overall_score) }"></span>
+                        </span>
+                        <span style="display:inline-block; width:36px; text-align:left; vertical-align:middle; line-height:1;" class="font-extrabold" :style="{ color: getScoreColor(as.overall_score) }">{{ as.overall_score ? as.overall_score + '%' : '-' }}</span>
                       </div>
                     </td>
                     <td class="py-2 px-3">{{ as.bmi_category || '-' }}</td>
@@ -254,11 +254,11 @@
                     <td class="py-2 px-3 font-bold text-[#0B2545]">{{ as.athlete.name }}</td>
                     <td class="py-2 px-3">{{ as.athlete.gender === 'M' ? 'Male' : 'Female' }}</td>
                     <td class="py-2 px-3 text-center">
-                      <div class="flex items-center justify-center gap-1.5">
-                        <div v-if="as.overall_score !== null" class="w-8 h-2 bg-slate-100 rounded-full overflow-hidden border border-slate-200/60 shrink-0">
-                          <div class="h-full rounded-full transition-all" :style="{ width: Math.min(Math.max(as.overall_score, 0), 100) + '%', backgroundColor: getScoreColor(as.overall_score) }"></div>
-                        </div>
-                        <span :style="{ color: getScoreColor(as.overall_score) }" class="font-extrabold">{{ as.overall_score ? as.overall_score + '%' : '-' }}</span>
+                      <div style="display:flex; align-items:center; justify-content:center; gap:4px; line-height:1;">
+                        <span style="display:inline-block; width:32px; height:6px; background:#EDF1F6; border-radius:9999px; overflow:hidden; flex-shrink:0; vertical-align:middle;">
+                          <span style="display:block; height:100%; border-radius:9999px;" :style="{ width: Math.min(Math.max(as.overall_score, 0), 100) + '%', backgroundColor: getScoreColor(as.overall_score) }"></span>
+                        </span>
+                        <span style="display:inline-block; width:36px; text-align:left; vertical-align:middle; line-height:1;" class="font-extrabold" :style="{ color: getScoreColor(as.overall_score) }">{{ as.overall_score ? as.overall_score + '%' : '-' }}</span>
                       </div>
                     </td>
                     <td class="py-2 px-3">{{ as.bmi_category || '-' }}</td>
