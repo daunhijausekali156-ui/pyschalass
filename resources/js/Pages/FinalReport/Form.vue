@@ -12,7 +12,7 @@
         </div>
       </div>
 
-      <form action="/final-report/preview" method="POST" target="_blank" class="space-y-6">
+      <form action="/final-report/preview" method="POST" class="space-y-6">
         <input type="hidden" name="_token" :value="csrfToken" />
 
         <div class="card bg-base-100 border border-base-200 shadow-xs relative z-20">
@@ -98,7 +98,7 @@ import { usePage } from '@inertiajs/vue3';
 import { Select } from 'vue3-select-component';
 import 'vue3-select-component/styles';
 import AppLayout from '@/Layouts/AppLayout.vue';
-import { useSelect2Options } from '@/Composables/useSelect2Options';
+import { retainSelectedOption, useSelect2Options } from '@/Composables/useSelect2Options';
 
 const props = defineProps({
   folders: { type: Array, default: () => [] },
@@ -110,14 +110,14 @@ const csrfToken = computed(() => {
   return page.props.csrf_token || '';
 });
 
-const { options: folderOptions, fetchOptions: fetchFolderOptions } = useSelect2Options('folders');
-const { options: institutionOptions, fetchOptions: fetchInstitutionOptions } = useSelect2Options('institutions');
+const { options: folderOptions, fetchOptions: loadFolderOptions } = useSelect2Options('folders');
+const { options: institutionOptions, fetchOptions: loadInstitutionOptions } = useSelect2Options('institutions');
 
 onMounted(() => {
   if (props.folders && props.folders.length > 0) {
     folderOptions.value = props.folders.map(f => ({
       label: `${f.name} (${f.athletes_count} athletes)`,
-      value: f.id,
+      value: Number(f.id),
     }));
   } else {
     fetchFolderOptions();
@@ -126,16 +126,28 @@ onMounted(() => {
   if (props.institutions && props.institutions.length > 0) {
     institutionOptions.value = props.institutions.map(inst => ({
       label: inst.name,
-      value: inst.id,
+      value: Number(inst.id),
     }));
   } else {
     fetchInstitutionOptions();
   }
 });
 
+async function fetchFolderOptions(q = '') {
+  const currentOptions = [...folderOptions.value];
+  const results = await loadFolderOptions(q);
+  folderOptions.value = retainSelectedOption(results, currentOptions, form.value.folder_id);
+}
+
+async function fetchInstitutionOptions(q = '') {
+  const currentOptions = [...institutionOptions.value];
+  const results = await loadInstitutionOptions(q);
+  institutionOptions.value = retainSelectedOption(results, currentOptions, form.value.institution_id);
+}
+
 const form = ref({
-  folder_id: '',
-  institution_id: props.institutions[0]?.id || '',
+  folder_id: null,
+  institution_id: props.institutions[0]?.id ? Number(props.institutions[0].id) : null,
   cover_title: 'Physical Test Final Report',
   cover_sub: '',
   foreword: '',
