@@ -512,8 +512,11 @@ onMounted(() => {
         layout: { padding: { top: 15 } },
         plugins: {
           datalabels: {
+            display: (ctx) => ctx.chart.data.datasets.length <= 4 && ctx.chart.data.labels.length <= 10,
             anchor: 'end',
-            align: 'top',
+            align: 'end',
+            clamp: true,
+            offset: -2,
             formatter: (v) => v !== null && v !== undefined ? v + '%' : '',
             font: { weight: 'bold', size: 7 },
             color: '#0B2545'
@@ -539,7 +542,7 @@ onMounted(() => {
         },
         scales: {
           y: { min: 0, max: 100, ticks: { font: { size: 7 } } },
-          x: { ticks: { font: { size: 7 } } }
+          x: { ticks: { font: { size: 7 }, autoSkip: false, maxRotation: 45, minRotation: 0 } }
         }
       }
     });
