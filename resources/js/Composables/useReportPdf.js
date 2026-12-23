@@ -87,6 +87,21 @@ export function getBalancedChunks(array, maxCapacity = 30, minOrphan = 4) {
 }
 
 /**
+ * Splits array into chunks of maxCapacity (greedy — fills each page fully)
+ * @param {Array} array
+ * @param {number} maxCapacity
+ * @returns {Array<Array>}
+ */
+export function getGreedyChunks(array, maxCapacity = 24) {
+  if (!array || array.length === 0) return [];
+  const chunks = [];
+  for (let i = 0; i < array.length; i += maxCapacity) {
+    chunks.push(array.slice(i, i + maxCapacity));
+  }
+  return chunks;
+}
+
+/**
  * Computes sequential row offset index across chunks
  * @param {Array<Array>} chunks - Array of chunks
  * @param {number} cIdx - Current chunk index

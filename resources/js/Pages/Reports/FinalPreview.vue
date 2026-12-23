@@ -510,6 +510,7 @@ import {
   getPaperDimensions,
   calculatePageCapacity,
   getBalancedChunks,
+  getGreedyChunks,
   getChunkOffset
 } from '@/Composables/useReportPdf';
 import { setPdfViewerZoom } from '@/Utils/pdfViewer';
